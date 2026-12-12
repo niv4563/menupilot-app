@@ -1,6 +1,6 @@
 'use strict';
 // ===== MenuPilot v2 – Logik (ohne DOM, automatisiert testbar) =====
-const APP_VERSION='2.7.0';
+const APP_VERSION='2.8.0';
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -73,7 +73,7 @@ const W22={health:22,fitness:12,taste:22,variety:14,cost:10,waste:8,season:5,tim
 const DEFAULT_WEIGHTS={health:20,fitness:11,taste:20,variety:12,cost:8,waste:15,season:5,time:9};
 const WEIGHT_NAMES={health:'Gesundheit & Ausgewogenheit',fitness:'Muskelaufbau, Fitness & Regeneration',taste:'Geschmack & Genuss',variety:'Abwechslung',cost:'Lebensmittelkosten (regulär)',waste:'Resteverwertung & Food Waste',season:'Saisonal & regional',time:'Kochzeit & Alltag'};
 const STORES=['Coop','Migros','Denner','Aldi Suisse','Lidl Schweiz','Tamil-/Asia-Shop','Volg','Markt / Hofladen','Fachgeschäft','Andere'];
-function defaults(){return{schemaVersion:2,settings:{region:'Aarburg / Aarau',store:'Coop',stores:['Coop','Migros','Denner','Aldi Suisse','Lidl Schweiz','Tamil-/Asia-Shop'],budget:125,maxTime:30,maxTimeHome:40,maxTimeWeekend:75,shopping:[0,3,5],times:['07:00','12:00','16:00','19:00'],avoid:[],allergens:[],diet:'alle',leftovers:true,snacks:true,lunchHeat:true,batch:false,batchDay:6,repeatDays:14,newShare:30,maxMeatPerWeek:4,minFishPerWeek:1,genussPerWeek:2,tamilPerWeek:2,loose:true,zeroWaste:true,officeLunch:true,bloatMode:'mittag',eatOutPerMonth:2,eatOutDays:[4,5],eatOutBudget:35,provenOnly:true,videoPref:'youtube',videoTemplate:'',extraStoreMin:6,maxStores:2,freezer:'none',freezerLiters:0,autoThemes:true,weekProfile:['arbeit','arbeit','arbeit','arbeit','arbeit','frei','frei'],weights:{...DEFAULT_WEIGHTS},weight:null,proteinPerKg:1.6,trainingDays:[],horizon:7},days:{},done:{},pantry:[],offers:[],promoHistory:[],priceHistory:[],purchases:[],events:[],dayFlags:{},checks:{},actual:{},favorites:[],disliked:[],ratings:{},cookLog:[],waste:[],customRecipes:[],icsEvents:[],dayThemes:{},checkins:[],checkinSnooze:'',challenge:null,seed:1}}
+function defaults(){return{schemaVersion:2,settings:{region:'Aarburg / Aarau',store:'Coop',stores:['Coop','Migros','Denner','Aldi Suisse','Lidl Schweiz','Tamil-/Asia-Shop'],budget:125,maxTime:30,maxTimeHome:40,maxTimeWeekend:75,shopping:[0,3,5],times:['07:00','12:00','16:00','19:00'],avoid:[],allergens:[],diet:'alle',leftovers:true,snacks:true,lunchHeat:true,batch:false,batchDay:6,repeatDays:14,newShare:30,maxMeatPerWeek:4,minFishPerWeek:1,genussPerWeek:2,tamilPerWeek:2,loose:true,zeroWaste:true,officeLunch:true,bloatMode:'mittag',eatOutPerMonth:2,eatOutDays:[4,5],eatOutBudget:35,provenOnly:true,videoPref:'youtube',videoTemplate:'',extraStoreMin:6,maxStores:2,freezer:'none',freezerLiters:0,autoThemes:true,weekProfile:['arbeit','arbeit','arbeit','arbeit','arbeit','frei','frei'],weights:{...DEFAULT_WEIGHTS},weight:null,proteinPerKg:1.6,trainingDays:[],horizon:7,yearPlan:true},days:{},done:{},pantry:[],offers:[],promoHistory:[],priceHistory:[],purchases:[],events:[],dayFlags:{},checks:{},actual:{},favorites:[],disliked:[],ratings:{},cookLog:[],waste:[],customRecipes:[],icsEvents:[],dayThemes:{},checkins:[],checkinSnooze:'',challenge:null,seed:1}}
 let S=defaults();
 function storeLoc(key){let it=I[key];if(!it)return'vorrat';if(it.store==='TK')return'tk';if(it.loc==='Vorrat'||it.store==='Vorrat'||it.store==='Brot')return'vorrat';return'kuehl'}
 function migrate(x){if(!x||typeof x!=='object')return defaults();if(x.schemaVersion===2){let d=defaults();let s=Object.assign(d,x);s.settings=Object.assign(defaults().settings,x.settings||{});s.settings.weights=Object.assign({...DEFAULT_WEIGHTS},(x.settings||{}).weights||{});if([OLD_WEIGHTS,W22].some(o=>Object.keys(o).every(k=>Number(s.settings.weights[k])===o[k])))s.settings.weights={...DEFAULT_WEIGHTS};return s}
@@ -134,9 +134,9 @@ function scoreRecipe(r,ctx){let w=S.settings.weights,n=nutrition(r),parts={},why
  // Geschmack
  let rt=S.ratings[r.id];parts.taste=rt?(rt-1)/4:.55;if(S.favorites.includes(r.id)){parts.taste=clamp(parts.taste+.25);why.push('Favorit')}
  // Abwechslung
- let last=ctx.lastSeen[r.id];let v=1;if(last!=null){let dd=diffDays(last,ctx.date);if(r.meal==='H'&&dd<S.settings.repeatDays){v=0}else if(r.meal!=='H'&&dd<4)v=0;else v=clamp(dd/(S.settings.repeatDays*2)+.3)}
+ let last=ctx.lastSeen[r.id];let v=1;if(last!=null){let dd=diffDays(last,ctx.date);if(r.meal==='H'&&dd<S.settings.repeatDays){v=0}else if(r.meal!=='H'&&dd<4)v=0;else v=r.meal==='H'?clamp(dd/Math.max(S.settings.repeatDays*4,56)+.15-.12*(ctx.freq[r.id]||0)):clamp(dd/(S.settings.repeatDays*2)+.3)}
  if(r.meal==='H'){if(ctx.recentCuisines.slice(-2).includes(r.cuisine))v-=.3;let ps=mainProtein(r);if(ctx.recentProteins.slice(-1).includes(ps))v-=.35;else if(ctx.recentProteins.slice(-3).includes(ps))v-=.15}
- let novel=!ctx.everSeen.has(r.id);if(novel&&ctx.newRatio<S.settings.newShare/100){v+=.3;why.push('Neues Gericht für mehr Abwechslung')}parts.variety=clamp(v);
+ let novel=!ctx.everSeen.has(r.id);if(novel&&ctx.newRatio<S.settings.newShare/100){v+=.3;why.push('Neues Gericht für mehr Abwechslung')}parts.variety=clamp(v);{let nx=ctx.nextSeen&&ctx.nextSeen[r.id];if(nx){let dn=diffDays(ctx.date,nx);if(r.meal==='H'?dn<S.settings.repeatDays:dn<4)parts.variety=0}}
  // Kosten (regulär) + bestätigte Aktionen als kleine Optimierung
  let c=recipeCost(r).regular;parts.cost=r.meal==='H'?clamp(1-(c-2.5)/7):clamp(1-(c-1)/4);if(recipeOfferCost(r,ctx.date)!=null){parts.cost=clamp(parts.cost+.1);why.push('Bestätigte Aktion nutzbar')}
  // Resteverwertung
@@ -146,7 +146,7 @@ function scoreRecipe(r,ctx){let w=S.settings.weights,n=nutrition(r),parts={},why
  // Zeit
  let h=learnedTime(r),b=ctx.budget;parts.time=h<=b?1:clamp(1-(h-b)/b);if(ctx.dayType==='frei'&&r.flags.has('w'))parts.time=clamp(parts.time+.2);if(ctx.busy&&r.flags.has('e')){parts.time=clamp(parts.time+.3);why.push('Wenig Zeit: einfach')}if(ctx.dayType!=='frei'&&r.flags.has('w'))parts.time*=.5;
  let sw=Object.values(w).reduce((a,b)=>a+Number(b),0)||1,total=0;for(let k in w)total+=Number(w[k])*(parts[k]||0);total/=sw;
- if(parts.variety===0)total*=.15;
+ if(parts.variety===0)total*=.15;if(r.meal==='H'&&ctx.freq&&ctx.freq[r.id])total*=1/(1+.3*ctx.freq[r.id]);
  if(r.meal==='H'){let st=S.settings,prog=(ctx.dayIdx+1)/7;const want=(cnt,target,bonus,label)=>{if(target<=0)return null;if(cnt<target*prog-.01){total+=bonus;if(label)why.push(label);return true}if(cnt>=target)return false;return null};
   if(d==='Fleisch'){if(st.maxMeatPerWeek<=0)total*=.05;else{let w=want(ctx.meatWeek,st.maxMeatPerWeek,.07,null);if(w===false){total*=.35}}}
   if(d==='Fisch'){let w=want(ctx.fishWeek,st.minFishPerWeek,.07,'Fisch diese Woche noch nicht eingeplant');if(w===false&&ctx.fishWeek>=st.minFishPerWeek+1)total*=.6}
@@ -156,8 +156,8 @@ function scoreRecipe(r,ctx){let w=S.settings.weights,n=nutrition(r),parts={},why
  if(ctx.theme&&themeMatch(r,ctx.theme)){total+=.08;why.unshift(THEMES[ctx.theme.theme].emoji+' '+THEMES[ctx.theme.theme].name)}// Wiederholungen innerhalb des Abwechslungsfensters stark benachteiligen
  return{total,parts,why}}
 function buildCtx(d){let st=S.settings,month=date(d).getMonth()+1,lastSeen={},everSeen=new Set(S.cookLog.map(c=>c.id)),recentCuisines=[],recentProteins=[];
- let hist=[];for(let c of S.cookLog)hist.push({date:c.date,id:c.id});for(let [dd,day] of Object.entries(S.days)){if(dd>d)continue;for(let k of SLOTS){let s=day[k];if(s&&s.t==='r'&&recipe(s.id))hist.push({date:dd,id:s.id,k})}}
- hist.sort((a,b)=>a.date.localeCompare(b.date));for(let h of hist){everSeen.add(h.id);if(!lastSeen[h.id]||lastSeen[h.id]<h.date)lastSeen[h.id]=h.date}
+ let hist=[],nextSeen={},lo=add(d,-90),hi=add(d,Math.max(st.repeatDays,4));for(let c of S.cookLog)hist.push({date:c.date,id:c.id});for(let [dd,day] of Object.entries(S.days)){if(dd<lo||dd>hi)continue;for(let k of SLOTS){let s=day[k];if(!(s&&s.t==='r'&&recipe(s.id)))continue;if(dd>d){if(!nextSeen[s.id]||dd<nextSeen[s.id])nextSeen[s.id]=dd}else hist.push({date:dd,id:s.id,k})}}
+ hist.sort((a,b)=>a.date.localeCompare(b.date));let freq={};for(let h of hist){everSeen.add(h.id);if(!lastSeen[h.id]||lastSeen[h.id]<h.date)lastSeen[h.id]=h.date;if(diffDays(h.date,d)<=90)freq[h.id]=(freq[h.id]||0)+1}
  for(let h of hist.filter(h=>diffDays(h.date,d)<=4&&recipe(h.id).meal==='H')){recentCuisines.push(recipe(h.id).cuisine);recentProteins.push(mainProtein(recipe(h.id)))}
  let psWeek={},ingWeek={};for(let h of hist.filter(h=>diffDays(h.date,d)<=7&&diffDays(h.date,d)>=0&&recipe(h.id).meal==='H')){let r=recipe(h.id);psWeek[mainProtein(r)]=(psWeek[mainProtein(r)]||0)+1;for(let k of Object.keys(r.items))if(I[k].ps)ingWeek[k]=(ingWeek[k]||0)+1}
  let ws=monday(d),genussWeek=0,tamilWeek=0,meatWeek=0,fishWeek=0,legumeWeek=0,mains=0,news=0;for(let x=ws;x<=d;x=add(x,1))for(let k of ['l','d']){if(x===d&&k==='d')continue;let s=slotOf(x,k);if(s.t!=='r'||!recipe(s.id))continue;let r=recipe(s.id),dt=diet(r);if(dt==='Fleisch')meatWeek++;if(dt==='Fisch')fishWeek++;if(hasLegume(r))legumeWeek++;if(r.flags.has('j'))genussWeek++;if(r.cuisine==='Tamilisch')tamilWeek++}
@@ -165,7 +165,7 @@ function buildCtx(d){let st=S.settings,month=date(d).getMonth()+1,lastSeen={},ev
  let urgent=new Set(S.pantry.filter(p=>p.key&&p.amount>0&&p.expiry&&p.location!=='tk'&&p.expiry>=d&&diffDays(d,p.expiry)<=1&&perishable(p.key)).map(p=>p.key));let pantryKeys=new Set(S.pantry.filter(p=>p.key&&p.amount>0).map(p=>p.key)),expiring=new Set(S.pantry.filter(p=>p.key&&p.amount>0&&p.expiry&&p.location!=='tk'&&diffDays(d,p.expiry)<=3&&p.expiry>=d).map(p=>p.key));
  let openPerishables=new Set();for(let x=add(d,-3);x<d;x=add(x,1))for(let k of SLOTS){let s=effective(x,k);if(s.t==='r')for(let key of Object.keys(recipe(s.id).items))if(['Frisch','Kühl'].includes(I[key].store)&&(I[key].life||30)<=14)openPerishables.add(key)}
  let wasteProne=new Set();let wc={};for(let w of S.waste.filter(w=>diffDays(w.date,d)<=120&&w.key))wc[w.key]=(wc[w.key]||0)+1;for(let k in wc)if(wc[k]>=2)wasteProne.add(k);
- let p=dayProfile(d);let gl=slotOf(d,'l');let genussToday=gl.t==='r'&&recipe(gl.id)&&recipe(gl.id).flags.has('j');return{urgent,genussToday,genussWeek,tamilWeek,theme:dayTheme(d),psWeek,ingWeek,festive:!!p.holiday,date:d,dayIdx:wd(d),month,season:seasonOf(d),lastSeen,everSeen,recentCuisines,recentProteins,meatWeek,fishWeek,legumeWeek,newRatio:recentMains.length?news/recentMains.length:0,pantryKeys,expiring,openPerishables,wasteProne,budget:p.budget,dayType:p.type,busy:p.busy,training:p.training}}
+ let p=dayProfile(d);let gl=slotOf(d,'l');let genussToday=gl.t==='r'&&recipe(gl.id)&&recipe(gl.id).flags.has('j');return{freq,nextSeen,urgent,genussToday,genussWeek,tamilWeek,theme:dayTheme(d),psWeek,ingWeek,festive:!!p.holiday,date:d,dayIdx:wd(d),month,season:seasonOf(d),lastSeen,everSeen,recentCuisines,recentProteins,meatWeek,fishWeek,legumeWeek,newRatio:recentMains.length?news/recentMains.length:0,pantryKeys,expiring,openPerishables,wasteProne,budget:p.budget,dayType:p.type,busy:p.busy,training:p.training}}
 function candidates(meal,ctx,filter){let all=R.filter(r=>r.meal===meal&&!excluded(r)&&(!filter||filter(r)));let seasonal=all.filter(r=>r.seasons.includes(ctx.season));return seasonal.length>=8?seasonal:all}
 function choose(meal,ctx,rand,filter,boost){let c=candidates(meal,ctx,filter);if(ctx.urgent&&ctx.urgent.size&&!ctx.themeSlot){let u=c.filter(r=>Object.keys(r.items).some(k=>ctx.urgent.has(k)));if(u.length)c=u}if(ctx.themeSlot&&THEMES[ctx.themeSlot.theme].strict){let t=R.filter(r=>r.meal===meal&&!excluded(r)&&themeMatch(r,ctx.themeSlot));if(t.length)c=t}if(!c.length)return null;let best=null;for(let r of c){let sc=scoreRecipe(r,ctx);let t=sc.total+(boost&&sc.parts.variety>0?boost(r):0)+rand()*.04;if(!best||t>best.t)best={r,t,sc}}return best}
 function generate(from,ndays,opts={}){if(!opts.noEatOut)planEatingOut(from,add(from,ndays-1));let st=S.settings,rand=rng((opts.seed??S.seed++)*7919+date(from).getTime()/86400000);let keepManual=opts.keepManual!==false;
@@ -178,8 +178,12 @@ function generate(from,ndays,opts={}){if(!opts.noEatOut)planEatingOut(from,add(f
     let c=choose('H',ctx,rand,r=>fitsRule(r,rule));if(!c)c=choose('H',ctx,rand);if(c&&rule)c.sc.why.unshift(rule==='office'?'Bürotauglich & leicht verdaulich':'Leicht verdaulich');day.l=c?{t:'r',id:c.r.id,why:c.sc.why.slice(0,2)}:{t:'none'};continue}
    if(k==='d'){if(p.busy&&hasFreezer()){let fm=freezerMeals().filter(x=>x.free>0).sort((a,b)=>(a.p.expiry||'9999').localeCompare(b.p.expiry||'9999'))[0];if(fm){day.d={t:'fz',pid:fm.p.id,why:['Wenig Zeit: Tiefkühl-Portion aus eigenem Meal-Prep']};continue}}
     let nextWork=dayProfile(add(d,1)).type!=='frei'&&!dayProfile(add(d,1)).away;let batchDay=hasFreezer()&&st.batch&&wd(d)===st.batchDay&&!p.busy&&freezerFree()>1.5;
-    let nextRule=slotRule(add(d,1),'l');let dFilter=r=>(!batchDay||r.flags.has('f'))&&(st.bloatMode!=='immer'||bloatScore(r)<=.6);let c=choose('H',ctx,rand,dFilter,r=>(st.leftovers&&nextWork&&nextRule&&fitsRule(r,nextRule)?.16:0));if(!c&&batchDay)c=choose('H',ctx,rand);
+    let nextRule=slotRule(add(d,1),'l');let dFilter=r=>(!batchDay||r.flags.has('f'))&&(st.bloatMode!=='immer'||bloatScore(r)<=.6);let c=choose('H',ctx,rand,dFilter,r=>(st.leftovers&&nextWork&&nextRule&&fitsRule(r,nextRule)?.3:0));if(!c&&batchDay)c=choose('H',ctx,rand);
     day.d=c?{t:'r',id:c.r.id,why:c.sc.why.slice(0,2)}:{t:'none'};if(c&&batchDay&&c.r.flags.has('f')){day.d.fzExtra=2;day.d.why=['Meal-Prep: 2 Portionen zusätzlich für den Tiefkühler',...day.d.why].slice(0,2)}}}}
- if(S.settings.zeroWaste&&!opts.noOpt)zeroWaste(from,add(from,Math.max(ndays,7)-1));
+ if(S.settings.zeroWaste&&!opts.noOpt)zeroWaste(from,add(from,Math.min(Math.max(ndays,7),21)-1));
  return S.days}
+
+// ---------- Jahresplan: automatisch 12 Monate voraus ----------
+function planEnd(){let e=null;for(let [d,day] of Object.entries(S.days)){if(d<TODAY||(e&&d<=e))continue;if(Object.values(day).some(x=>x&&x.t&&x.t!=='none'))e=d}return e}
+function extendPlan(){if(S.settings.yearPlan===false)return 0;let target=add(TODAY,364),e=planEnd(),from=e&&e>=TODAY?add(e,1):TODAY;if(from>target)return 0;let dt=date(from),monthEnd=iso(new Date(dt.getFullYear(),dt.getMonth()+1,0));let to=monthEnd<target?monthEnd:target,n=diffDays(from,to)+1;generate(from,n,{noOpt:true});return n}
 

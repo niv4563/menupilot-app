@@ -1,0 +1,14 @@
+node_modules/
+www/
+android/
+dist/
+*.jks
+*.keystore
+*.p12
+GITHUB-SECRETS.txt
+*GITHUB-SECRETS*.txt
+MenuPilot-Backup*.json
+MenuPilot-Finanzen*
+web/icons/
+tools/android-res/
+package-lock.json

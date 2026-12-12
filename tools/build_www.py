@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Baut den Web-Teil von MenuPilot nach www/.
+Aufruf: python3 tools/build_www.py web <version> <kanal: direct|web> [<github owner/repo>] [<build-nr>]
+Kopiert NUR Programmdateien – niemals persönliche Daten (Backups, Exporte)."""
+import json, re, shutil, sys, pathlib
+src, version, channel = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+repo = sys.argv[4] if len(sys.argv) > 4 else ''
+build = sys.argv[5] if len(sys.argv) > 5 else ''
+assert re.fullmatch(r'\d+\.\d+\.\d+', version), 'Version muss so aussehen: 1.2.3'
+assert channel in ('direct', 'web')
+assert repo == '' or re.fullmatch(r'[\w.-]+/[\w.-]+', repo)
+root = pathlib.Path(__file__).resolve().parent.parent
+out = root / 'www'
+shutil.rmtree(out, ignore_errors=True); out.mkdir()
+for f in ['index.html', 'app.css']:
+    shutil.copy(src / f, out / f)
+shutil.copytree(src / 'js', out / 'js')
+shutil.copytree(src / 'icons', out / 'icons')
+# Schriften lokal in der App (kein Nachladen aus dem Internet)
+nm = root / 'node_modules' / '@fontsource'
+fonts = {'Figtree': ('figtree', [400, 500, 600, 700]), 'Bricolage Grotesque': ('bricolage-grotesque', [500, 600, 700])}
+(out / 'fonts').mkdir()
+css = []
+for fam, (pkg, weights) in fonts.items():
+    for w in weights:
+        fn = f'{pkg}-latin-{w}-normal.woff2'
+        p = nm / pkg / 'files' / fn
+        assert p.is_file(), f'{fn} fehlt – zuerst «npm install» ausführen'
+        shutil.copy(p, out / 'fonts' / fn)
+        css.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(fonts/{fn}) format('woff2')}}")
+    lic = nm / pkg / 'LICENSE'
+    if lic.is_file(): shutil.copy(lic, out / 'fonts' / f'{pkg}-LICENSE.txt')
+(out / 'fonts.css').write_text('\n'.join(css) + '\n', encoding='utf-8')
+info = {'version': version, 'channel': channel, 'repo': repo, 'build': build}
+(out / 'build-info.js').write_text('window.APP_BUILD = Object.freeze(' + json.dumps(info) + ');\n', encoding='utf-8')
+html = (out / 'index.html').read_text(encoding='utf-8')
+connect = "'self' https://api.github.com" if channel == 'direct' else "'self'"
+csp = (f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+       f"connect-src {connect}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'")
+html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="no-referrer">')
+if channel == 'web':
+    shutil.copy(src / 'manifest.webmanifest', out / 'manifest.webmanifest')
+    files = sorted(str(p.relative_to(out)).replace('\\', '/') for p in out.rglob('*') if p.is_file())
+    sw = (src / 'sw.js').read_text(encoding='utf-8').replace('__VERSION__', f'{version}-{build or 0}').replace('__FILES__', json.dumps(['./'] + files))
+    (out / 'sw.js').write_text(sw, encoding='utf-8')
+else:
+    html = re.sub(r'<link rel="manifest"[^>]*>', '', html)
+assert 'build-info.js' in html and 'Content-Security-Policy' in html and '<script>' not in html and 'js/' in html
+(out / 'index.html').write_text(html, encoding='utf-8')
+leaks = [str(p) for p in out.rglob('*') if p.suffix in ('.csv', '.xlsx') or re.search(r'backup', p.name, re.I)]
+assert not leaks, f'Persönliche Daten dürfen nicht in die App: {leaks}'
+print(f'www gebaut: Version {version}, Kanal {channel}, Repo {repo or "-"}')

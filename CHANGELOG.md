@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.8.1
+- Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf (Datum und Geschäft) geplante und bezahlte Kosten in Rappen, je mit einer festen, eindeutigen Einkaufsreferenz. Damit kann die Finanzen-App später denselben Einkauf erkennen und nicht doppelt buchen. Keine Gesundheitsdaten.
+- Der Build erzeugt fehlende App-Symbole selbst; `npm run www` funktioniert wieder.
+- 34 Selbsttests, alle bestanden.
+
 ## 2.7.0
 - App-Sperre wie in der Finanzen-App: MenuPilot öffnet sich nur mit deinem Fingerabdruck, PIN (4–8 Ziffern) als Ausweich. Der PIN ist im Sicherheitschip des Handys verschlüsselt; neue Fingerabdrücke im Handy machen eine erneute Einrichtung nötig.
 - Sperre sofort beim Verlassen der App (kurze Ausnahme beim Speichern/Teilen und Datei-Import).

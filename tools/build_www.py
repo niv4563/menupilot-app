@@ -15,6 +15,9 @@ shutil.rmtree(out, ignore_errors=True); out.mkdir()
 for f in ['index.html', 'app.css']:
     shutil.copy(src / f, out / f)
 shutil.copytree(src / 'js', out / 'js')
+if not (src / 'icons').is_dir():  # Symbole sind nicht im Repository (.gitignore), sie werden erzeugt
+    import subprocess
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('make_icons.py'))], check=True)
 shutil.copytree(src / 'icons', out / 'icons')
 # Schriften lokal in der App (kein Nachladen aus dem Internet)
 nm = root / 'node_modules' / '@fontsource'

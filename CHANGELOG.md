@@ -2,6 +2,7 @@
 
 ## 2.8.1
 - Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf (Datum und Geschäft) geplante und bezahlte Kosten in Rappen, je mit einer festen, eindeutigen Einkaufsreferenz. Damit kann die Finanzen-App später denselben Einkauf erkennen und nicht doppelt buchen. Keine Gesundheitsdaten.
+- **LifePilot (Vorbereitung, standardmässig aus).** Unter Einstellungen › LifePilot kann MenuPilot später mit dem eigenen LifePilot-Server verbunden werden: Einkaufskosten gehen an «Finanzen», das freigegebene Lebensmittelbudget erscheint beim Einkauf. Keine Gesundheitsdaten. Bei einem Sicherheits-Lockdown sperrt sich die App. Diese Version enthält noch keine Serveradresse – es ändert sich nichts, bis ein Server eingerichtet ist.
 - Der Build erzeugt fehlende App-Symbole selbst; `npm run www` funktioniert wieder.
 - 34 Selbsttests, alle bestanden.
 

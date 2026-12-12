@@ -3,8 +3,9 @@
 ## 2.8.1
 - Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf (Datum und Geschäft) geplante und bezahlte Kosten in Rappen, je mit einer festen, eindeutigen Einkaufsreferenz. Damit kann die Finanzen-App später denselben Einkauf erkennen und nicht doppelt buchen. Keine Gesundheitsdaten.
 - **LifePilot (Vorbereitung, standardmässig aus).** Unter Einstellungen › LifePilot kann MenuPilot später mit dem eigenen LifePilot-Server verbunden werden: Einkaufskosten gehen an «Finanzen», das freigegebene Lebensmittelbudget erscheint beim Einkauf. Keine Gesundheitsdaten. Bei einem Sicherheits-Lockdown sperrt sich die App. Diese Version enthält noch keine Serveradresse – es ändert sich nichts, bis ein Server eingerichtet ist.
+- **Rezeptprüfung:** Jedes Rezept zeigt jetzt auch die Grundvorrats-Zutaten und Gewürze, die nur in der Anleitung vorkommen (z. B. Senfsamen, Kreuzkümmel, Öl). Fehlt eine frische Zutat auf der Einkaufsliste – etwa Curryblätter, Tamarinde, Knoblauch oder Zitrone –, steht ein deutlicher Hinweis im Rezept. Betroffen sind derzeit 39 von 234 Rezepten; ein Selbsttest verhindert, dass neue Rezepte mit solchen Lücken dazukommen.
 - Der Build erzeugt fehlende App-Symbole selbst; `npm run www` funktioniert wieder.
-- 34 Selbsttests, alle bestanden.
+- 36 Selbsttests, alle bestanden.
 
 ## 2.7.0
 - App-Sperre wie in der Finanzen-App: MenuPilot öffnet sich nur mit deinem Fingerabdruck, PIN (4–8 Ziffern) als Ausweich. Der PIN ist im Sicherheitschip des Handys verschlüsselt; neue Fingerabdrücke im Handy machen eine erneute Einrichtung nötig.

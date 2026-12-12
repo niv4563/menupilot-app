@@ -1,0 +1,21 @@
+# Dependabot prüft jede Woche die Bausteine der App (Capacitor, Schriften, GitHub Actions)
+# und schlägt neue Versionen als Pull Request vor. Du entscheidest, ob du sie übernimmst.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: {interval: weekly, day: monday, time: "04:00", timezone: Europe/Zurich}
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 5
+      semver-major-days: 30
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+      schriften:
+        patterns: ["@fontsource/*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly, day: monday, time: "04:00", timezone: Europe/Zurich}
+    cooldown:
+      default-days: 5

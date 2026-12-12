@@ -1,0 +1,26 @@
+{
+  "name": "menupilot-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MenuPilot – Menüplanung und Einkauf (Capacitor). Enthält keine persönlichen Daten.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "www": "python3 tools/build_www.py web",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@fontsource/bricolage-grotesque": "5.3.1",
+    "@fontsource/figtree": "5.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,58 @@
+# Veröffentlicht die Web-Version von MenuPilot auf GitHub Pages (PC, Tablet; als App installierbar).
+# Die Seite enthält NUR den Programmcode – deine Daten bleiben im Browser des jeweiligen Geräts.
+name: Web-Version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Bauen und testen – bei Fehlern wird nichts veröffentlicht
+        run: |
+          npm install --no-fund --no-audit
+          npm audit --omit=dev --audit-level=high
+          pip install --quiet playwright==1.63.0
+          pip install --quiet pillow==13.0.0
+          python3 tools/make_icons.py
+          python3 -m playwright install --with-deps chromium
+          V=$(grep -m1 -E '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | awk '{print $2}')
+          python3 tools/build_www.py web "$V" web "$GITHUB_REPOSITORY" "$GITHUB_RUN_NUMBER"
+          python3 tests/e2e_test.py www
+          touch www/.nojekyll
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: www
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

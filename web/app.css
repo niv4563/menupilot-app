@@ -93,3 +93,17 @@ main{padding-top:calc(28px + var(--sat))}.rail{padding-top:calc(24px + var(--sat
  dialog{max-height:calc(100dvh - var(--sat) - 12px);padding-bottom:calc(24px + var(--sab));padding-left:calc(20px + var(--sal));padding-right:calc(20px + var(--sar))}
  #toast{left:14px;right:14px;bottom:calc(96px + var(--sab));max-width:none}}
 dialog .dlghead{position:sticky;top:-24px;z-index:3;background:var(--surface);margin:-24px -24px 8px;padding:20px 24px 10px;border-radius:24px 24px 0 0}
+/* Einkaufsliste (Bring!-Stil) */
+.lists{gap:6px;flex-wrap:wrap}.lists small{opacity:.7}
+.lsearchbox{position:sticky;top:calc(6px + var(--sat));z-index:5;background:var(--paper);padding:6px 0 4px}#lsearch{width:100%;font-size:17px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}#lsearch:focus{border-color:var(--pine);outline:none}#lsugg:empty{display:none}#lsugg{margin-top:8px}
+.ltiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;position:relative}
+.ltile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:6px 4px;cursor:pointer;text-align:center;font:inherit;min-width:0}
+.ltile .le{font-size:30px;line-height:1}.ltile .le img{width:44px;height:44px;object-fit:cover;border-radius:8px}.ltile .ln{font-size:12.5px;font-weight:600;line-height:1.15;overflow-wrap:anywhere;max-height:2.3em;overflow:hidden}.ltile .ls{font-size:11px;line-height:1.1;opacity:.85;max-height:2.2em;overflow:hidden}
+.ltile.tobuy{background:var(--beet);border-color:var(--beet);color:#fff}.ltile.tobuy .ls{opacity:.9}.ltile .lo{position:absolute;top:4px;left:6px;font-weight:700;font-size:12px;background:#F6C344;color:#3a2a00;border-radius:8px;padding:0 5px}
+.ltile.new{border-style:dashed}.ltile:active{transform:scale(.96)}
+.ltile .li{position:absolute;top:2px;right:4px;width:24px;height:24px;line-height:24px;border-radius:50%;font-size:14px;background:rgba(255,255,255,.22)}
+.lcat{margin:18px 0 8px;font-size:15px}.lcatalog{margin:6px 0;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface)}.lcatalog summary{cursor:pointer;font-weight:600}.lcatalog .ltiles{margin-top:8px}
+.lrows{display:flex;flex-direction:column;gap:4px}.lrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.lrow .le{font-size:24px}.lrow .le img{width:32px;height:32px;object-fit:cover;border-radius:6px}.lchk{width:26px;height:26px;border-radius:50%;border:2px solid var(--beet);background:transparent;flex:none;cursor:pointer}.lname{border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;flex:1}
+.lphoto{max-width:180px;border-radius:12px;display:block;margin-bottom:8px}
+.aisle{display:flex;flex-direction:column;gap:4px}.arow{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:10px}
+.cardcode{background:#fff;border-radius:16px;padding:18px;text-align:center}.barcode{width:100%;height:130px;display:block}.cardnum{color:#000;font:600 18px/1.4 ui-monospace,monospace;letter-spacing:.06em;margin:10px 0 0}

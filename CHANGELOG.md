@@ -1,5 +1,18 @@
 # Änderungen
 
+## 2.11.0
+- **Einkaufsliste wie Bring!** (neuer Bereich «Liste» in der unteren Leiste):
+  - Kacheln mit Symbolen: antippen = auf die Liste, auf der Liste antippen = eingekauft; Listen- oder Kachelansicht.
+  - Suche mit Vorschlägen und eigenen Artikeln; Angaben direkt mitschreiben («Milch, 2 l laktosefrei»); Diktieren über das Mikrofon der Tastatur.
+  - Pro Artikel: Angaben, Abteilung, Symbol, eigenes Foto, auf andere Liste verschieben.
+  - Mehrere Listen (z. B. Drogerie, Asia-Laden), sortiert nach Abteilung – Reihenfolge pro Geschäft selbst einstellbar.
+  - Katalog mit über 300 Artikeln, auch Haushalt und Drogerie; «Zuletzt verwendet», «Wieder nötig?» und «Jetzt saisonal».
+  - Wocheneinkauf aus dem Menüplan und fehlende Zutaten eines Rezepts mit einem Tipp auf die Liste; abgehakte Menüplan-Artikel landen im Vorrat.
+  - Bestätigte Aktionen werden auf der Kachel markiert.
+  - Kundenkarten (Supercard, Cumulus usw.) als Barcode zum Vorzeigen an der Kasse.
+  - Vorlagen, Liste als Text teilen (z. B. WhatsApp) und Text-Listen einfügen.
+- Ohne Konto und ohne Server: die Liste liegt nur auf deinem Handy.
+
 ## 2.10.2
 - **Samsung-Layout wie in der Finanzen-App:** Inhalt, untere Leiste und Fenster halten Abstand zu Statusleiste, Kamera und Navigationsleiste – alle Knöpfe sind wieder erreichbar.
 - Der Kopf mit «Schliessen» bleibt in Fenstern beim Scrollen sichtbar.

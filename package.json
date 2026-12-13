@@ -15,7 +15,11 @@
     "@capacitor/filesystem": "8.1.6",
     "@capacitor/share": "8.0.3",
     "@fontsource/bricolage-grotesque": "5.3.1",
-    "@fontsource/figtree": "5.3.1"
+    "@fontsource/figtree": "5.3.1",
+    "@tesseract.js-data/deu": "1.0.0",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "6.1.2",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3"

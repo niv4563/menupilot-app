@@ -138,3 +138,58 @@ RAW.push(
 );
 Object.assign(VIDEO_Q,{v01:'Capuns Rezept',v02:'garlic bok choy chicken',v03:'pasta e broccoli romanesco',v04:'Krautfleckerl Rezept',v05:'Schwarzwurzeln Rahmsauce',v06:'soupe de topinambours',v07:'mu guk korean radish soup',v08:'chicken snow peas cashew',v09:'vendakkai poriyal',v10:'pavakkai poriyal',v11:'murungakkai sambar',v12:'swiss chard chickpeas'});
 Object.assign(ANGEPASST,{v01:'Speck statt Salsiz oder Landjäger',v04:'Spitzkohl statt Weisskraut, mit Pasta statt Fleckerl'});
+
+// ===== MenuPilot 2.12 – Baukasten: Protein + Kohlenhydrate + Gemüse/Beilage, auch Fertiges =====
+// Fertigprodukte: Packungen und Preise sind geschätzte Richtpreise (werden durch Belege/Scans ersetzt).
+X('tessinerbraten','Tessiner Braten (fertig gegart, Kühlregal)',400,12.9,'g','Kühl','fleisch',[190,22,2,10,3.8,0],{life:6});
+X('hacktaetschli','Hacktätschli (fertig, Kühlregal)',4,7.9,'Stk.','Kühl','fleisch',[230,15,7,15,6,0.5],{w:75,life:5});
+X('fleischvogel','Fleischvögel (küchenfertig)',2,8.9,'Stk.','Kühl','fleisch',[210,17,3,14,5.5,0],{w:130,life:4});
+X('grillpoulet','Poulet-Grillschenkel (fertig)',2,6.9,'Stk.','Kühl','fleisch',[210,24,0,12,3.5,0],{w:200,life:3});
+X('cordonbleu','Cordon bleu (paniert)',2,9.9,'Stk.','Kühl','fleisch',[250,17,14,14,6,0.8],{w:160,life:4});
+X('fischstaebli','Fischstäbli TK',450,4.9,'g','TK','fisch',[190,12,19,7,0.8,1],{});
+X('bratensauce','Bratensauce (Beutel)',3,3.6,'Stk.','Vorrat','gewuerz',[0,0,0,0,0,0],{w:1,open:365});
+// Bausteine: Menge pro Portion, ein Zubereitungsschritt, der jede Zutat nennt
+const BK_P={
+ tessiner:{n:'Tessiner Braten',it:{tessinerbraten:150,bratensauce:.25},s:'Tessiner Braten in Tranchen schneiden, mit der Bratensauce übergiessen und zugedeckt bei 160 °C 15 Minuten im Ofen erwärmen.',k:['stock','polenta','salzk'],g:['rueebli','bohnen','rotkabis','nuessli'],c:'Schweiz',fert:1},
+ taetschli:{n:'Hacktätschli',it:{hacktaetschli:2,oel:5},s:'Hacktätschli in Öl beidseitig 8 Minuten vollständig durchbraten.',k:['stock','salzk','hoernli'],g:['erbsli','rueebli','salat'],c:'Schweiz',fert:1},
+ vogel:{n:'Fleischvögel',it:{fleischvogel:1,bratensauce:.25,oel:5},s:'Fleischvögel in Öl rundum anbraten, mit der Bratensauce ablöschen und 25 Minuten zugedeckt schmoren.',k:['stock','polenta','spaetzli'],g:['rueebli','rosenkohl','rotkabis'],c:'Schweiz'},
+ grill:{n:'Poulet-Grillschenkel',it:{grillpoulet:1},s:'Poulet-Grillschenkel im Ofen bei 200 °C 15 Minuten heiss werden lassen.',k:['ofenk','reis','brot'],g:['salat','broccoli','zucchetti'],c:'Schweiz',fert:1},
+ cordon:{n:'Cordon bleu',it:{cordonbleu:1,oel:10},s:'Cordon bleu in Öl bei mittlerer Hitze pro Seite 6–8 Minuten vollständig braten.',k:['ofenk','salzk','reis'],g:['salat','bohnen','erbsli'],c:'Schweiz'},
+ fischst:{n:'Fischstäbli',it:{fischstaebli:150,zitrone:.25},s:'Fischstäbli im Ofen bei 220 °C 15 Minuten knusprig backen, mit Zitrone servieren.',k:['stock','salzk','ofenk'],g:['erbsli','salat','spinat'],c:'International',fert:1},
+ wurst:{n:'Kalbsbratwurst',it:{bratwurst:1,zwiebel:.5,oel:5},s:'Kalbsbratwurst in Öl rundum 10 Minuten braten, Zwiebel in Ringen mitbraten.',k:['stock','roesti','brot'],g:['salat','rueebli','rotkabis'],c:'Schweiz'},
+ cervelat:{n:'Cervelat',it:{cervelat:1},s:'Cervelat beidseitig einschneiden und in der Bratpfanne oder auf dem Grill 8 Minuten braten.',k:['ofenk','brot','salzk'],g:['salat','rueebli'],c:'Schweiz'},
+ lachs:{n:'Lachsfilet',it:{lachs:120,zitrone:.25,oel:5},s:'Lachsfilet in Öl pro Seite 3–4 Minuten braten und mit Zitrone beträufeln.',k:['reis','salzk','couscous'],g:['broccoli','spinat','fenchel','zucchetti'],c:'International'},
+ poulet:{n:'Pouletbrust',it:{poulet:130,oel:5},s:'Pouletbrust in Öl beidseitig 6–8 Minuten vollständig durchbraten.',k:['reis','ofenk','hoernli'],g:['broccoli','bohnen','zucchetti','kuerbis'],c:'International'},
+ schnitzel:{n:'Schweinsschnitzel',it:{schnitzel:120,oel:5},s:'Schweinsschnitzel in Öl kurz und vollständig braten (je Seite 2–3 Minuten).',k:['spaetzli','ofenk','salzk'],g:['bohnen','rosenkohl','salat'],c:'Schweiz'},
+ falafel:{n:'Falafel',it:{falafel:110,joghurt:60},s:'Falafel im Ofen bei 200 °C 10 Minuten erwärmen und mit Joghurt servieren.',k:['couscous','brot','reis'],g:['salat','kuerbis','zucchetti'],c:'Orientalisch',fert:1},
+ eier:{n:'Spiegeleier',it:{ei:2,butter:5},s:'Eier in Butter als Spiegeleier braten.',k:['roesti','salzk','brot'],g:['spinat','salat','bohnen'],c:'Schweiz'}};
+const BK_K={
+ stock:{n:'Kartoffelstock',it:{kartoffel:250,milch:60,butter:10},s:'Kartoffeln schälen, 20 Minuten weich kochen und mit warmer Milch und Butter zu Kartoffelstock stampfen.'},
+ salzk:{n:'Salzkartoffeln',it:{kartoffel:250},s:'Kartoffeln schälen und 20 Minuten in Salzwasser weich kochen.'},
+ ofenk:{n:'Ofenkartoffeln',it:{kartoffel:250,oel:8},s:'Kartoffeln in Schnitze schneiden, mit Öl und Salz mischen und bei 200 °C 30 Minuten backen.'},
+ roesti:{n:'Rösti',it:{kartoffel:250,butter:10},s:'Kartoffeln grob reiben und in Butter zur Rösti braten (je Seite 8 Minuten).'},
+ polenta:{n:'Polenta',it:{polenta:70,butter:10,parmesan:10},s:'Polenta in Bouillon unter Rühren 10 Minuten kochen, Butter und Parmesan einrühren.'},
+ spaetzli:{n:'Spätzli',it:{spaetzli:150,butter:5},s:'Spätzli in Butter 5 Minuten goldbraun braten.'},
+ reis:{n:'Reis',it:{basmati:75},s:'Reis kochen.'},
+ hoernli:{n:'Hörnli',it:{hoernli:90},s:'Hörnli in Salzwasser al dente kochen.'},
+ couscous:{n:'Couscous',it:{couscous:70},s:'Couscous mit heisser Bouillon übergiessen und 5 Minuten quellen lassen.'},
+ brot:{n:'Brot',it:{brot:80},s:'Brot in Scheiben schneiden und dazu servieren.'}};
+const BK_G={
+ rueebli:{n:'glasierten Rüebli',it:{karotte:150,butter:5},s:'Rüebli in Scheiben schneiden und mit wenig Wasser und Butter 10 Minuten glasieren.',se:'J'},
+ bohnen:{n:'Bohnen',it:{gruenebohnen:150,butter:5},s:'Grüne Bohnen 8 Minuten kochen und in Butter schwenken.',se:'SH'},
+ broccoli:{n:'Broccoli',it:{brokkolif:200},s:'Broccoli in Röschen teilen und 5 Minuten dämpfen.',se:'J'},
+ salat:{n:'Salat',it:{salat:.3,oel:8},s:'Kopfsalat waschen und mit Essig-Öl-Sauce anmachen.',se:'FS'},
+ nuessli:{n:'Nüsslisalat',it:{nuessli:40,oel:8},s:'Nüsslisalat waschen und mit Essig-Öl-Sauce anmachen.',se:'HW'},
+ erbsli:{n:'Erbsli und Rüebli',it:{erbsen:80,karotte:80,butter:5},s:'Erbsen und Rüebli in Würfeln mit Butter 8 Minuten dünsten.',se:'J'},
+ rotkabis:{n:'Rotkabis',it:{rotkohl:.2,apfel:.5,butter:5},s:'Rotkabis fein schneiden, Apfel würfeln und mit Butter und wenig Wasser 30 Minuten schmoren.',se:'HW'},
+ rosenkohl:{n:'Rosenkohl',it:{rosenkohl:150,butter:5},s:'Rosenkohl halbieren, 8 Minuten kochen und in Butter anbraten.',se:'HW'},
+ spinat:{n:'Spinat',it:{spinat:150,butter:5,knoblauch:.05},s:'TK-Spinat mit Butter und fein gehacktem Knoblauch erwärmen.',se:'J'},
+ kuerbis:{n:'Ofenkürbis',it:{kuerbis:.25,oel:5},s:'Kürbis in Würfel schneiden, mit Öl mischen und bei 200 °C 25 Minuten im Ofen backen.',se:'HW'},
+ fenchel:{n:'Fenchel',it:{fenchel:1,parmesan:15},s:'Fenchel in Schnitze schneiden, 10 Minuten kochen, mit Parmesan bestreuen und kurz überbacken.',se:'J'},
+ zucchetti:{n:'Zucchetti',it:{zucchetti:150,oel:5},s:'Zucchetti in Scheiben schneiden und in Öl 5 Minuten braten.',se:'S'}};
+function bkRecipe(p,k,g,custom){let P=BK_P[p],K=BK_K[k],G=BK_G[g],it={};for(const x of [P,K,G])for(const[key,a]of Object.entries(x.it))it[key]=(it[key]||0)+a;
+ let hands=10+(P.fert?0:5)+(k==='roesti'||k==='stock'?10:5),passive=k==='ofenk'||g==='kuerbis'||g==='rotkabis'?30:15;
+ return{id:'bk-'+p+'-'+k+'-'+g,name:`${P.n} mit ${K.n} und ${G.n}`,meal:'H',cuisine:P.c,seasons:G.se,t:[5,hands,passive],diff:1,flags:'B'+(P.fert?' e':''),items:it,steps:[K.s,G.s,P.s,'Alles zusammen anrichten.'],custom:!!custom}}
+// Kuratierte Kombinationen für die Planung (Rest über «Selbst zusammenstellen»)
+for(const[p,P]of Object.entries(BK_P))for(const k of P.k.slice(0,2))for(const g of P.g.slice(0,2)){let r=bkRecipe(p,k,g);RAW.push([r.id,r.name,r.meal,r.cuisine,r.seasons,r.t,r.diff,r.flags,r.items,r.steps])}
+NOFREEZE.fischstaebli=null;

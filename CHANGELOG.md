@@ -1,11 +1,16 @@
 # Änderungen
 
-## 2.8.1
-- Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf (Datum und Geschäft) geplante und bezahlte Kosten in Rappen, je mit einer festen, eindeutigen Einkaufsreferenz. Damit kann die Finanzen-App später denselben Einkauf erkennen und nicht doppelt buchen. Keine Gesundheitsdaten.
-- **LifePilot (Vorbereitung, standardmässig aus).** Unter Einstellungen › LifePilot kann MenuPilot später mit dem eigenen LifePilot-Server verbunden werden: Einkaufskosten gehen an «Finanzen», das freigegebene Lebensmittelbudget erscheint beim Einkauf. Keine Gesundheitsdaten. Bei einem Sicherheits-Lockdown sperrt sich die App. Diese Version enthält noch keine Serveradresse – es ändert sich nichts, bis ein Server eingerichtet ist.
-- **Rezeptprüfung:** Jedes Rezept zeigt jetzt auch die Grundvorrats-Zutaten und Gewürze, die nur in der Anleitung vorkommen (z. B. Senfsamen, Kreuzkümmel, Öl). Fehlt eine frische Zutat auf der Einkaufsliste – etwa Curryblätter, Tamarinde, Knoblauch oder Zitrone –, steht ein deutlicher Hinweis im Rezept. Betroffen sind derzeit 39 von 234 Rezepten; ein Selbsttest verhindert, dass neue Rezepte mit solchen Lücken dazukommen.
+## 2.9.0
+- **Vollständige Zutatenlisten.** Jede Zutat, die in der Anleitung vorkommt, steht jetzt auch in der Zutaten- und Einkaufsliste: u. a. Curryblätter, Knoblauch, Ingwer, Zitrone, Limette, Kräuter und Zwiebel in 54 Rezepten ergänzt (z. B. Kozhi Kuzhambu). Umgekehrt wird jede Zutat der Liste in der Anleitung auch verwendet – «Gemüse schneiden» heisst jetzt z. B. «Gurke und Tomaten schneiden». Zwei Selbsttests verhindern, dass wieder Lücken entstehen.
+- Gewürze und Grundvorrat (Senfsamen, Kreuzkümmel, Öl usw.) stehen im Rezept als eigene Liste zum Abhaken.
+- Neue Zutat: Curryblätter (getrocknet, Asia-Laden; Preis ist eine Schätzung).
+- **Jahresplan:** MenuPilot plant automatisch 12 Monate voraus und ergänzt laufend (Einstellungen → «Ganzes Jahr vorausplanen»). Der Einkauf wird weiterhin nur für die nächsten Tage berechnet.
+- **Weltküche:** 65 neue bewährte Klassiker aus über 30 Küchen – u. a. Spareribs, Pulled-Pork-Burger, Wiener Schnitzel, Käsespätzle, Gyros, Lasagne, Tacos, Katsu-Curry, Nasi Goreng, Laksa, Pad Kra Pao, Bánh Mì, Kimchi-Jjigae, Palak Paneer, Chana Masala, Falafel, Harira, Jollof-Reis, Lomo Saltado, Feijoada, Riz Casimir, Ghackets mit Hörnli.
+- Mehr Abwechslung übers Jahr: Gerichte rotieren stärker, häufig gegessene treten in den Hintergrund; beim Neuplanen einer Woche werden auch die Gerichte der Folgewoche berücksichtigt.
+- Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf geplante und bezahlte Kosten in Rappen mit fester Einkaufsreferenz, damit «Finanzen» später nichts doppelt bucht. Keine Gesundheitsdaten.
+- LifePilot-Anbindung vorbereitet, **standardmässig aus**: Diese Version enthält keine Serveradresse – es wird nichts gesendet.
 - Der Build erzeugt fehlende App-Symbole selbst; `npm run www` funktioniert wieder.
-- 36 Selbsttests, alle bestanden.
+- 39 Selbsttests, alle bestanden.
 
 ## 2.7.0
 - App-Sperre wie in der Finanzen-App: MenuPilot öffnet sich nur mit deinem Fingerabdruck, PIN (4–8 Ziffern) als Ausweich. Der PIN ist im Sicherheitschip des Handys verschlüsselt; neue Fingerabdrücke im Handy machen eine erneute Einrichtung nötig.

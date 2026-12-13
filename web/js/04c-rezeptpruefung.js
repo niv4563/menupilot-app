@@ -19,7 +19,7 @@ const RG_PANTRY=[ // Grundvorrat und Gewürze (nicht auf der Einkaufsliste, aber
  [/currypaste/i,'Currypaste'],[/zimt/i,'Zimt'],[/kardamom/i,'Kardamom'],[/nelke/i,'Nelken'],[/lorbeer/i,'Lorbeer'],[/muskat/i,'Muskat'],
  [/oregano/i,'Oregano'],[/thymian/i,'Thymian'],[/rosmarin/i,'Rosmarin'],[/(^|[^-])koriander(?!grün)(pulver|samen)?/i,'Koriander (gemahlen)'],
  [/bouillon|brühe/i,'Bouillon'],[/sojasauce/i,'Sojasauce'],[/essig/i,'Essig'],[/\bsenf\b/i,'Senf'],[/honig/i,'Honig'],[/tomatenpüree|tomatenmark/i,'Tomatenpüree'],
- [/fischsauce/i,'Fischsauce'],[/sesamöl/i,'Sesamöl'],[/zucker/i,'Zucker'],[/ghee/i,'Ghee'],
+ [/fischsauce/i,'Fischsauce'],[/sesamöl/i,'Sesamöl'],[/zucker/i,'Zucker'],[/ghee/i,'Ghee'],[/sambarpulver/i,'Sambarpulver'],[/(^|[^z])kümmel/i,'Kümmel'],[/austernsauce/i,'Austernsauce'],[/sesamöl/i,'Sesamöl'],
 ];
 function recipeGaps(r){const txt=(r.steps||[]).join(' '),have=new Set(Object.keys(r.items||{})),missing=[],pantry=[];
  for(const[re,label,keys]of RG_FRESH){if(re.test(txt)&&!keys.some(k=>have.has(k))){

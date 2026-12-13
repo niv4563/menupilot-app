@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2.10.0
+- **Kochmodus:** Im Rezept «▶ Kochmodus starten» – ein Schritt pro Bildschirm in grosser Schrift, zuerst alles bereitstellen (zum Abhaken), bei jedem Schritt die benötigten Zutaten mit Menge, Timer direkt aus der Anleitung (mit Ton und Vibration). Der Bildschirm bleibt an.
+- **Gemüse entdecken:** 11 neue Gemüse (u. a. Mangold, Pak Choi, Romanesco, Spitzkohl, Schwarzwurzeln, Topinambur, Rettich, Kefen, Okra, Bittergurke, Moringa-Schoten) und 12 neue bewährte Gerichte dazu, z. B. Capuns, Vendakkai Poriyal, Murungakkai Sambar, Pak Choi mit Knoblauch.
+- **Schritt für Schritt Neues:** Pro Woche höchstens eine neue Küche und ein neues Gemüse; was du kennst, bleibt die Basis (Standard: 1 pro Woche).
+- **Symbol «≈ angepasst»:** Gerichte, die nicht dem Originalrezept entsprechen (z. B. Wiener Schnitzel aus Schweinefleisch, Kozhi Kuzhambu mit Currypulver), sind gekennzeichnet – mit Begründung im Rezept.
+- **Nur kaufbare Mengen:** Sellerie, Kabis, Wirz, Blumenkohl und Kürbis werden ganz eingekauft, nicht mehr halbiert oder geviertelt.
+- **Gäste und Haushalt:** Unter «Tag anpassen» Gäste zum Zmittag oder Znacht eintragen; Portionen und Einkauf passen sich an. In den Einstellungen: Personen im Haushalt.
+- **Ganzer Sporttag** (z. B. Langlauf in den Bergen) unter «Tag anpassen»: energiereiches Zmorge, Zmittag zum Mitnehmen, kohlenhydratreiches Znacht.
+- Wenn du mittags blähende Gerichte meidest, plant MenuPilot Hülsenfrüchte und Kohl bewusst am Abend ein.
+- 43 Selbsttests, alle bestanden.
+
 ## 2.9.0
 - **Vollständige Zutatenlisten.** Jede Zutat, die in der Anleitung vorkommt, steht jetzt auch in der Zutaten- und Einkaufsliste: u. a. Curryblätter, Knoblauch, Ingwer, Zitrone, Limette, Kräuter und Zwiebel in 54 Rezepten ergänzt (z. B. Kozhi Kuzhambu). Umgekehrt wird jede Zutat der Liste in der Anleitung auch verwendet – «Gemüse schneiden» heisst jetzt z. B. «Gurke und Tomaten schneiden». Zwei Selbsttests verhindern, dass wieder Lücken entstehen.
 - Gewürze und Grundvorrat (Senfsamen, Kreuzkümmel, Öl usw.) stehen im Rezept als eigene Liste zum Abhaken.

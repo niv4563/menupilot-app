@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.12.0
+- **Nur abgepackt:** Fleisch, Fisch und Käse werden in Packungen aus dem Regal eingeplant, nicht mehr in Wunschmenge an der Theke (umstellbar in Einstellungen › Einkauf). Gemüse und Obst weiterhin offen.
+- **Packung korrigieren:** Stimmt eine Packung nicht mit dem Laden überein, im Artikel (ⓘ) unter «Packung im Laden stimmt nicht?» die richtige Grösse und den Preis eintragen – MenuPilot rechnet ab dann damit.
+- Ganze Packungen werden verkocht: Reicht eine Fleisch- oder Fischpackung für mehr, kocht MenuPilot am Abend doppelt und plant den Rest fürs Mittagessen am nächsten Tag.
+- **Baukasten-Menüs:** Fleisch/Fisch/Protein + Kohlenhydrate + Gemüse, auch Fertiges aus dem Kühlregal (z. B. Tessiner Braten mit Kartoffelstock und glasierten Rüebli). Standardmässig 1–2× pro Woche im Plan (Einstellungen), dazu «🧩 Selbst zusammenstellen» beim Ändern einer Mahlzeit.
+- **Produkt scannen** (Vorrat): Strichcode und Ablaufdatum fotografieren – die Erkennung läuft auf dem Handy. Produktname und Packungsgrösse kommen von Open Food Facts (nur die Strichcode-Nummer wird gesendet); einmal zugeordnete Produkte erkennt MenuPilot danach auch ohne Internet.
+- Neue Fertigprodukte: Tessiner Braten, Hacktätschli, Fleischvögel, Poulet-Grillschenkel, Cordon bleu, Fischstäbli, Bratensauce (Preise geschätzt).
+
 ## 2.11.1
 - **Einkaufsliste füllt sich automatisch nach Einkaufstagen:** Oben in «Liste» steht der nächste Einkauf und für welche Tage er reicht – bis zum übernächsten Einkaufstag, nach dem Menüplan, in handelsüblichen Packungen. Frisches wird so eingekauft, dass es bis zum nächsten Einkauf aufgebraucht ist.
 - Einkaufstage für die nächsten 14 Tage mit einem Tipp ein- oder ausschalten (nur für dieses Datum); feste Tage weiterhin unter Einstellungen › Einkauf.

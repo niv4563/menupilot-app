@@ -15,7 +15,8 @@ function markDone(d,k,min){let key=doneKey(d,k);if(S.done[key])return{ok:false,m
 function wasteItem(p,amount,reason){let a=Math.min(Number(amount)||p.amount||p.portions||0,p.amount??p.portions);let val=p.key?a/I[p.key].pack*regPrice(p.key).price:p.recipeId?a*recipeCost(recipe(p.recipeId)).regular:0;S.waste.push({date:TODAY,key:p.key||null,recipeId:p.recipeId||null,amount:a,value:r2(val),reason:reason||''});if(p.recipeId){p.portions-=a}else p.amount=r2(p.amount-a);S.pantry=S.pantry.filter(x=>x.recipeId?x.portions>0:x.amount>1e-6||!x.key)}
 
 // ---------- Einkauf ----------
-function shoppingDays(from,to){let f=from<TODAY?TODAY:from;let set=new Set([f]);for(let d=f;d<=to;d=add(d,1))if(S.settings.shopping.includes(wd(d)))set.add(d);return[...set].sort()}
+function isShopDay(d){let o=S.shopOverride&&S.shopOverride[d];return o!=null?!!o:S.settings.shopping.includes(wd(d))}
+function shoppingDays(from,to){let f=from<TODAY?TODAY:from;let set=new Set([f]);for(let d=f;d<=to;d=add(d,1))if(isShopDay(d))set.add(d);return[...set].sort()}
 const perishable=k=>{let it=I[k];return!(it.store==='Vorrat'||it.store==='TK')||(it.open&&it.open<=4)};
 function planBuy(key,rem,when){let it=I[key],st=S.settings,off=when?confirmedOffer(key,when):null;let looseOpt=null;if(st.loose&&LOOSE[key]){let [step,fac,label]=LOOSE[key];let amt=Math.max(step,Math.ceil((rem-1e-6)/step)*step);amt=Math.round(amt*1000)/1000;looseOpt={parts:[{size:amt,count:1,price:it.price/it.pack*amt*fac,loose:label}],amount:amt};if(!off)return looseOpt}
  let opts=[{size:it.pack,price:off?Math.min(off.price,it.price):it.price,base:true},...(PACKS[key]||[]).filter(([z])=>z!==it.pack).map(([size,price])=>({size,price}))].sort((a,b)=>b.size-a.size);let unitVal=it.price/it.pack,per=perishable(key),best=null;

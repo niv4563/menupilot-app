@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.10.2
+- **Samsung-Layout wie in der Finanzen-App:** Inhalt, untere Leiste und Fenster halten Abstand zu Statusleiste, Kamera und Navigationsleiste – alle Knöpfe sind wieder erreichbar.
+- Der Kopf mit «Schliessen» bleibt in Fenstern beim Scrollen sichtbar.
+- **Änderungen werden sofort gespeichert:** Einstellungen und «Tag anpassen» speichern jede Änderung automatisch, ohne Speichern-Knopf.
+
 ## 2.10.1
 - **Keine App-Sperre mehr:** MenuPilot öffnet sich ohne PIN und Fingerabdruck – die App enthält nur Essensdaten. Ein früher festgelegter PIN wird gelöscht; deine Daten bleiben erhalten.
 

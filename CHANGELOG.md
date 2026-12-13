@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.10.1
+- **Keine App-Sperre mehr:** MenuPilot öffnet sich ohne PIN und Fingerabdruck – die App enthält nur Essensdaten. Ein früher festgelegter PIN wird gelöscht; deine Daten bleiben erhalten.
+
 ## 2.10.0
 - **Kochmodus:** Im Rezept «▶ Kochmodus starten» – ein Schritt pro Bildschirm in grosser Schrift, zuerst alles bereitstellen (zum Abhaken), bei jedem Schritt die benötigten Zutaten mit Menge, Timer direkt aus der Anleitung (mit Ton und Vibration). Der Bildschirm bleibt an.
 - **Gemüse entdecken:** 11 neue Gemüse (u. a. Mangold, Pak Choi, Romanesco, Spitzkohl, Schwarzwurzeln, Topinambur, Rettich, Kefen, Okra, Bittergurke, Moringa-Schoten) und 12 neue bewährte Gerichte dazu, z. B. Capuns, Vendakkai Poriyal, Murungakkai Sambar, Pak Choi mit Knoblauch.

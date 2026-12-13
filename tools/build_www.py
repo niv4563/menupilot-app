@@ -34,6 +34,25 @@ for fam, (pkg, weights) in fonts.items():
     lic = nm / pkg / 'LICENSE'
     if lic.is_file(): shutil.copy(lic, out / 'fonts' / f'{pkg}-LICENSE.txt')
 (out / 'fonts.css').write_text('\n'.join(css) + '\n', encoding='utf-8')
+# Scannen (läuft auf dem Gerät): Strichcode (ZXing) und Texterkennung (Tesseract, Deutsch) lokal mitliefern
+nmr = root / 'node_modules'
+vend = {
+    'zxing/reader.js': 'zxing-wasm/dist/iife/reader/index.js',
+    'zxing/zxing_reader.wasm': 'zxing-wasm/dist/reader/zxing_reader.wasm',
+    'zxing/LICENSE.txt': 'zxing-wasm/LICENSE',
+    'tesseract/tesseract.min.js': 'tesseract.js/dist/tesseract.min.js',
+    'tesseract/worker.min.js': 'tesseract.js/dist/worker.min.js',
+    'tesseract/LICENSE.txt': 'tesseract.js/LICENSE.md',
+    'tesseract/core/tesseract-core-simd-lstm.wasm.js': 'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+    'tesseract/lang/deu.traineddata.gz': '@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz',
+}
+for dst, srcp in vend.items():
+    p = nmr / srcp
+    if not p.is_file() and dst.endswith('LICENSE.txt'):
+        continue
+    assert p.is_file(), f'{srcp} fehlt – zuerst «npm install» ausführen'
+    (out / 'vendor' / dst).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(p, out / 'vendor' / dst)
 # LifePilot-Server (optional): erlaubte Adressen nur aus LIFEPILOT_ORIGINS (Leerzeichen-getrennt). Ohne Angabe bleibt LifePilot aus.
 import os
 lp_origins = [o for o in os.environ.get('LIFEPILOT_ORIGINS', '').split() if o]
@@ -43,8 +62,9 @@ info = {'version': version, 'channel': channel, 'repo': repo, 'build': build, 'l
 (out / 'build-info.js').write_text('window.APP_BUILD = Object.freeze(' + json.dumps(info) + ');\n', encoding='utf-8')
 html = (out / 'index.html').read_text(encoding='utf-8')
 connect = "'self' https://api.github.com" if channel == 'direct' else "'self'"
+connect += ' https://world.openfoodfacts.org'
 connect += ''.join(' ' + o for o in lp_origins)
-csp = (f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+csp = (f"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
        f"connect-src {connect}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'")
 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="no-referrer">')
 if channel == 'web':

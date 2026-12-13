@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.11.1
+- **Einkaufsliste füllt sich automatisch nach Einkaufstagen:** Oben in «Liste» steht der nächste Einkauf und für welche Tage er reicht – bis zum übernächsten Einkaufstag, nach dem Menüplan, in handelsüblichen Packungen. Frisches wird so eingekauft, dass es bis zum nächsten Einkauf aufgebraucht ist.
+- Einkaufstage für die nächsten 14 Tage mit einem Tipp ein- oder ausschalten (nur für dieses Datum); feste Tage weiterhin unter Einstellungen › Einkauf.
+- Warnung, wenn bis zum nächsten Einkauf Zutaten für geplante Mahlzeiten fehlen.
+- Eigene Artikel bleiben auf der Liste; beim Artikel steht, für welche Mahlzeit er gebraucht wird.
+
 ## 2.11.0
 - **Einkaufsliste wie Bring!** (neuer Bereich «Liste» in der unteren Leiste):
   - Kacheln mit Symbolen: antippen = auf die Liste, auf der Liste antippen = eingekauft; Listen- oder Kachelansicht.

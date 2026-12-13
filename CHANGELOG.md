@@ -1,5 +1,17 @@
 # Änderungen
 
+## 2.9.0
+- **Vollständige Zutatenlisten.** Jede Zutat, die in der Anleitung vorkommt, steht jetzt auch in der Zutaten- und Einkaufsliste: u. a. Curryblätter, Knoblauch, Ingwer, Zitrone, Limette, Kräuter und Zwiebel in 54 Rezepten ergänzt (z. B. Kozhi Kuzhambu). Umgekehrt wird jede Zutat der Liste in der Anleitung auch verwendet – «Gemüse schneiden» heisst jetzt z. B. «Gurke und Tomaten schneiden». Zwei Selbsttests verhindern, dass wieder Lücken entstehen.
+- Gewürze und Grundvorrat (Senfsamen, Kreuzkümmel, Öl usw.) stehen im Rezept als eigene Liste zum Abhaken.
+- Neue Zutat: Curryblätter (getrocknet, Asia-Laden; Preis ist eine Schätzung).
+- **Jahresplan:** MenuPilot plant automatisch 12 Monate voraus und ergänzt laufend (Einstellungen → «Ganzes Jahr vorausplanen»). Der Einkauf wird weiterhin nur für die nächsten Tage berechnet.
+- **Weltküche:** 65 neue bewährte Klassiker aus über 30 Küchen – u. a. Spareribs, Pulled-Pork-Burger, Wiener Schnitzel, Käsespätzle, Gyros, Lasagne, Tacos, Katsu-Curry, Nasi Goreng, Laksa, Pad Kra Pao, Bánh Mì, Kimchi-Jjigae, Palak Paneer, Chana Masala, Falafel, Harira, Jollof-Reis, Lomo Saltado, Feijoada, Riz Casimir, Ghackets mit Hörnli.
+- Mehr Abwechslung übers Jahr: Gerichte rotieren stärker, häufig gegessene treten in den Hintergrund; beim Neuplanen einer Woche werden auch die Gerichte der Folgewoche berücksichtigt.
+- Finanzexport enthält zusätzlich den Abschnitt «lifepilot» (Format `menu.food-costs.v1`): pro Einkauf geplante und bezahlte Kosten in Rappen mit fester Einkaufsreferenz, damit «Finanzen» später nichts doppelt bucht. Keine Gesundheitsdaten.
+- LifePilot-Anbindung vorbereitet, **standardmässig aus**: Diese Version enthält keine Serveradresse – es wird nichts gesendet.
+- Der Build erzeugt fehlende App-Symbole selbst; `npm run www` funktioniert wieder.
+- 39 Selbsttests, alle bestanden.
+
 ## 2.7.0
 - App-Sperre wie in der Finanzen-App: MenuPilot öffnet sich nur mit deinem Fingerabdruck, PIN (4–8 Ziffern) als Ausweich. Der PIN ist im Sicherheitschip des Handys verschlüsselt; neue Fingerabdrücke im Handy machen eine erneute Einrichtung nötig.
 - Sperre sofort beim Verlassen der App (kurze Ausnahme beim Speichern/Teilen und Datei-Import).

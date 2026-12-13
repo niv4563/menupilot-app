@@ -15,6 +15,9 @@ shutil.rmtree(out, ignore_errors=True); out.mkdir()
 for f in ['index.html', 'app.css']:
     shutil.copy(src / f, out / f)
 shutil.copytree(src / 'js', out / 'js')
+if not (src / 'icons').is_dir():  # Symbole sind nicht im Repository (.gitignore), sie werden erzeugt
+    import subprocess
+    subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('make_icons.py'))], check=True)
 shutil.copytree(src / 'icons', out / 'icons')
 # Schriften lokal in der App (kein Nachladen aus dem Internet)
 nm = root / 'node_modules' / '@fontsource'
@@ -31,10 +34,16 @@ for fam, (pkg, weights) in fonts.items():
     lic = nm / pkg / 'LICENSE'
     if lic.is_file(): shutil.copy(lic, out / 'fonts' / f'{pkg}-LICENSE.txt')
 (out / 'fonts.css').write_text('\n'.join(css) + '\n', encoding='utf-8')
-info = {'version': version, 'channel': channel, 'repo': repo, 'build': build}
+# LifePilot-Server (optional): erlaubte Adressen nur aus LIFEPILOT_ORIGINS (Leerzeichen-getrennt). Ohne Angabe bleibt LifePilot aus.
+import os
+lp_origins = [o for o in os.environ.get('LIFEPILOT_ORIGINS', '').split() if o]
+for o in lp_origins:
+    assert re.fullmatch(r'https://[a-z0-9.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?', o), f'LIFEPILOT_ORIGINS: ungültige Adresse {o}'
+info = {'version': version, 'channel': channel, 'repo': repo, 'build': build, 'lifepilot': lp_origins}
 (out / 'build-info.js').write_text('window.APP_BUILD = Object.freeze(' + json.dumps(info) + ');\n', encoding='utf-8')
 html = (out / 'index.html').read_text(encoding='utf-8')
 connect = "'self' https://api.github.com" if channel == 'direct' else "'self'"
+connect += ''.join(' ' + o for o in lp_origins)
 csp = (f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
        f"connect-src {connect}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'")
 html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="no-referrer">')

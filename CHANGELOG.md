@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.12.1
+- **LifePilot (vorbereitet, noch aus):** Ist LifePilot eingeschaltet, aber gerade nicht erreichbar (z. B. NAS aus, kein Internet), funktioniert MenuPilot normal weiter – nur der Austausch mit «Finanzen» pausiert. Gesperrt wird nur bei einer bestätigten Sicherheitssperre oder einem gesperrten Gerät; das gilt dann auch offline.
+
 ## 2.12.0
 - **Nur abgepackt:** Fleisch, Fisch und Käse werden in Packungen aus dem Regal eingeplant, nicht mehr in Wunschmenge an der Theke (umstellbar in Einstellungen › Einkauf). Gemüse und Obst weiterhin offen.
 - **Packung korrigieren:** Stimmt eine Packung nicht mit dem Laden überein, im Artikel (ⓘ) unter «Packung im Laden stimmt nicht?» die richtige Grösse und den Preis eintragen – MenuPilot rechnet ab dann damit.

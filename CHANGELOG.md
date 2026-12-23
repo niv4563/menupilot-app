@@ -1,5 +1,53 @@
 # Änderungen
 
+## 2.14.0
+- Gemeinsamer Speicher auf dem eigenen NAS (wie Finanzen): Handy und PC auf demselben Stand, Daten nur verschlüsselt auf dem NAS (Schlüssel nur auf den Geräten), Zugang nur über Tailscale, eigener Container getrennt von Finanzen (Paket `nas/`). Änderungen beider Geräte werden zusammengeführt, nie überschrieben; ohne NAS läuft alles normal weiter. Geräte per Einmal-Code verbinden und einzeln sperren.
+- Fünf Mahlzeiten pro Tag: Frühstück, Znüni, Mittag, Zvieri, Abend. Znüni und Zvieri bleiben standardmässig leer; «🍎 Frucht» fügt eine saisonale Frucht ein (offene Packungen zuerst, abwechselnd). Einstellbar: nichts planen, ab und zu eine Frucht vorschlagen oder Zvieri planen.
+- Essen erfassen mit Foto: Portion wählen (½ bis 2), Foto vom Teller, «etwas anderes gegessen» oder auswärts – Kalorien und Vitamine fliessen in Tages- und Monatsbilanz.
+- Samsung Health über Health Connect (freiwillig): Gewicht der Waage wird im Hintergrund gelesen und passt die Portionen an; gegessene Kalorien werden eingetragen. Nur diese zwei Berechtigungen, keine anderen Gesundheitsdaten.
+- Gewicht wird in MenuPilot nie angezeigt – nur «eingetragen ✓» und die Richtung des Trends.
+- Haushalt: weitere Personen mit eigener Portionsgrösse (Normal, Klein, Gross, Kind oder automatisch aus freiwilligen Körperdaten); ihre Allergien und Abneigungen gelten für die Planung; Einkauf rechnet für alle. Nur dein Gewicht wird mit Samsung Health abgeglichen.
+- Gelüste einplanen: selber kochen, auswärts/bestellen oder kleines Gelüst (z. B. Schoggi); flexibel am besten Tag der Woche, die Tage rundherum etwas leichter – Genuss ohne schlechtes Gewissen.
+- Menüplan als gleichmässiges Raster: eine Zeile pro Mahlzeit über alle Tage, kompakte Kacheln mit grossem Gerichtnamen. Antippen klappt Preis, Begründung, gemeinsame Zutaten und Knöpfe auf.
+- Zutaten-Verknüpfung: 🔗 zeigt, welche Gerichte dieselben frischen Einkäufe teilen; Übersicht «So hängen deine Gerichte zusammen» mit Resten pro Zutat.
+- Beim Tauschen eines Gerichts zeigt MenuPilot, wie sich Einkauf und Verderb-Risiko ändern.
+- Vorbereitung für die Woche: Checkliste aus dem Plan (Gemüse rüsten, Getreide vorkochen, Marinieren, Auftauen, Eier, Salatsauce) mit Hinweisen zur Lebensmittelsicherheit.
+- Kochabende pro Woche (7, 6, 5 oder 4); an freien Abenden gibt es den Rest vom Vortag, nie dreimal dasselbe Gericht.
+- «⚡ Schnell aus dem Vorrat» beim Gericht wählen: Gerichte bis 20 Minuten, sortiert nach dem, was schon zuhause ist.
+- Schnellstart-Vorlagen: Strenge Woche, Günstig & Zutaten teilen, Pflanzenbetont – mit Wiederherstellen.
+- «Woche wiederholen» übernimmt eine gelungene Woche in die nächste.
+- Gerichte verschieben: am PC mit der Maus auf einen anderen Tag ziehen, auf dem Handy über «↔ Verschieben» – die beiden Mahlzeiten werden getauscht, Einkauf und Reste neu berechnet.
+- Zutat ersetzen (⇄ im Rezept), z. B. Poulet statt Rind: es entsteht deine eigene Version; auf Wunsch ersetzt sie das Original auch in der Planung.
+- Rezept-Import aus Text, Link (in der Android-App direkt geladen) oder Foto (Texterkennung): Zutaten werden erkannt und zugeordnet, Mengen pro Portion umgerechnet, danach prüfen und speichern.
+- Erinnerungen aufs Handy (lokal, ohne Server): Einkaufstag, Auftauen, Marinieren, Ablaufdaten, Vorbereitung, Küchen-Aufgaben; auf «Heute» als «Heute zu erledigen».
+- Startbildschirm-Widget «MenuPilot – Heute» (Android) mit den Mahlzeiten von heute und morgen.
+- Küchengeräte in den Einstellungen: nur passende Gerichte; mit Heissluftfritteuse werden geeignete Ofengerichte umgerechnet; Tipps für Reiskocher und Dampfgarer.
+- Notizen zu Tagen (Tag anpassen) und zu einzelnen Mahlzeiten (📝).
+- Eigene Sammlungen (📁) im Rezept anlegen, in der Rezeptliste und beim Gericht-Wählen filtern.
+- Eigene Fotos von gekochten Gerichten; sie erscheinen im Menüplan statt des Symbols.
+- Küchen-Aufgaben (Vorrat prüfen, Kühlschrank ausmisten, Grundvorrat, Tiefkühler) mit eigenem Rhythmus, erweiterbar.
+- Monatsziele: pro Monat Muskelaufbau, Gewicht reduzieren, halten oder fitter werden. Die Planung richtet sich danach (mehr Protein, sättigende Gerichte mit viel Gemüse und Ballaststoffen, weniger Genussgerichte beim Abnehmen).
+- Persönliche Portionsgrösse: Aus Grösse, Jahrgang, Gewicht und Trainingstagen wird ein Energie-Richtwert berechnet; Portionen, Mengen und Einkauf passen sich an (0.85–1.3 Portionen, abschaltbar).
+- Monatsbilanz und Jahresübersicht: Energie, Protein, Ballaststoffe (Ziel 30 g), Gemüse & Früchte, Vitamine und Saisonanteil pro Monat; Gewichtsverlauf mit Hinweis, wenn es zu schnell geht.
+- Saisonal: pro Monat die besten Schweizer Saisonquellen für Vitamin C, A, K, Folat, Magnesium, Kalium und Ballaststoffe; zu wenig Ballaststoffe werden bei der Planung ausgeglichen.
+- Planungsstart: Die Menüplanung beginnt am Montag, 4. Januar 2027 (in den Einstellungen änderbar); vorher wird nichts geplant und nichts eingekauft.
+- Mehrgang-Menüs: Im Baukasten 3, 4 oder 5 Gänge wählen – Vorspeise, Suppe, Zwischengang, Hauptgang (frei kombinierbar) und Dessert.
+- Neue Vorspeisen (z. B. Nüsslisalat mit Ei und Speck, Randensalat mit Feta, Rauchlachs), Suppen (Kürbis, Rüebli-Ingwer, Bündner Gersten, Rasam), Zwischengänge und Desserts (Vermicelles, Apfeltaschen, Bananen-Lassi).
+- Die Anleitung enthält einen Zeitplan, was man vorbereitet; Zutaten aller Gänge landen gemeinsam auf der Einkaufsliste, Gäste werden mitgerechnet.
+- Suche im Baukasten: nach Land, Gericht, Zutat oder «vegetarisch» suchen; Filter nach Region (Schweiz, Mittelmeer, Orient, Indien & Sri Lanka, Asien, Amerika).
+- Bausteine aus über 20 Ländern, z. B. Chicken Tikka, Dal, Lammcurry, Fischcurry, Kohl-Poriyal, Sambar, Payasam, Teriyaki-Lachs, Bulgogi, Gyros, Köfte, Chili con Carne, Fajitas, Gulasch, Miso-Suppe, Tom Kha, Gazpacho, Minestrone, Tzatziki, Salsa, Guacamole.
+- Ganze Gerichte aus der Sammlung lassen sich über die Suche direkt einplanen oder im Mehrgang-Menü als Hauptgang wählen.
+
+## 2.13.0
+- **Neue, klarere Menüstruktur:** sechs Bereiche – Heute · Menüplan · Einkauf · Küche · Gesundheit · Einstellungen. Jeder Bereich hat oben Unterseiten (z. B. Küche: Rezepte, Baukasten, Vorrat & Verwerten, Saison). «Mehr» zeigt alle Bereiche und Seiten auf einen Blick.
+- **Baukasten frei kombinierbar:** Fleisch/Fisch/Protein + Beilage + Gemüse, neu mit Sauce (Rahm-, Pilzrahm-, Braten-, Tomaten-, Currysauce, Kräuterquark) und Dessert/Frucht (z. B. Pfirsich). Jede Kombination geht, z. B. Schweinsschnitzel an Rahmsauce mit Hörnli und Bohnen, dazu Pfirsich. Saisonale Gemüse und Früchte sind mit 🌱 markiert. Eigene Seite unter Küche › Baukasten; bei Baukasten-Gerichten «🧩 Abändern», um z. B. die Beilage zu tauschen.
+- **Vitamine & Mineralstoffe:** 17 Nährstoffe (u. a. Vitamin A, C, D, E, B12, Folat, Calcium, Eisen, Zink, Magnesium) pro Tag im Vergleich zu den D-A-CH-Referenzwerten (Männer 25–50). Knappe Nährstoffe werden genannt – mit Lebensmitteln, die sie liefern – und die Planung bevorzugt automatisch passende Gerichte. Daten: USDA-Nährstoffdatenbank (SR28, gemeinfrei).
+- **Schrittweise gesünder:** Genuss-Gerichte bleiben erlaubt, werden aber alle 2 Monate um eines pro Woche seltener (mindestens 1 pro Woche). Ein- und ausschaltbar unter Gesundheit.
+- **Bald verbrauchen** (Küche › Vorrat & Verwerten): was in den nächsten 3 Tagen abläuft, mit passenden saisonalen Rezepten zum Aufbrauchen.
+
+## 2.12.1
+- **LifePilot (vorbereitet, noch aus):** Ist LifePilot eingeschaltet, aber gerade nicht erreichbar (z. B. NAS aus, kein Internet), funktioniert MenuPilot normal weiter – nur der Austausch mit «Finanzen» pausiert. Gesperrt wird nur bei einer bestätigten Sicherheitssperre oder einem gesperrten Gerät; das gilt dann auch offline.
+
 ## 2.12.0
 - **Nur abgepackt:** Fleisch, Fisch und Käse werden in Packungen aus dem Regal eingeplant, nicht mehr in Wunschmenge an der Theke (umstellbar in Einstellungen › Einkauf). Gemüse und Obst weiterhin offen.
 - **Packung korrigieren:** Stimmt eine Packung nicht mit dem Laden überein, im Artikel (ⓘ) unter «Packung im Laden stimmt nicht?» die richtige Grösse und den Preis eintragen – MenuPilot rechnet ab dann damit.

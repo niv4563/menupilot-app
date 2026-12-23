@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.14.1
+
+- **LifePilot-Adresse eingebaut:** Die App kennt jetzt die Adressen von LifePilot auf deinem NAS (Hub und Security Center, nur im privaten Tailscale-Netz). Eingeschaltet wird es erst unter Einstellungen › LifePilot, nachdem das Gerät in der Verwaltungsseite eingetragen ist. Ist LifePilot nicht erreichbar, läuft MenuPilot normal weiter.
+
 ## 2.14.0
 - Gemeinsamer Speicher auf dem eigenen NAS (wie Finanzen): Handy und PC auf demselben Stand, Daten nur verschlüsselt auf dem NAS (Schlüssel nur auf den Geräten), Zugang nur über Tailscale, eigener Container getrennt von Finanzen (Paket `nas/`). Änderungen beider Geräte werden zusammengeführt, nie überschrieben; ohne NAS läuft alles normal weiter. Geräte per Einmal-Code verbinden und einzeln sperren.
 - Fünf Mahlzeiten pro Tag: Frühstück, Znüni, Mittag, Zvieri, Abend. Znüni und Zvieri bleiben standardmässig leer; «🍎 Frucht» fügt eine saisonale Frucht ein (offene Packungen zuerst, abwechselnd). Einstellbar: nichts planen, ab und zu eine Frucht vorschlagen oder Zvieri planen.

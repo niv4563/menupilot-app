@@ -55,3 +55,8 @@ MenuPilot läuft dann im eigenen Fenster, auch offline, und aktualisiert sich be
 - Keine automatische Synchronisation zwischen Handy und PC – Übertragung per Backup. Eine verschlüsselte
   Synchronisation über deinen Google-Drive-Tresor (wie bei LifePilot/FinancePilot geplant) kann später folgen.
 - Kein Play-Store-Eintrag (direkte Installation wie bei der Finanzen-App).
+
+## Widget und Erinnerungen (ab 2.14.0)
+
+- **Widget «MenuPilot – Heute»:** Auf dem Startbildschirm lange auf eine freie Stelle tippen → «Widgets» → «MenuPilot» → Widget auf den Startbildschirm ziehen. Es zeigt die Mahlzeiten von heute und das Abendessen von morgen; Antippen öffnet die App. Die Daten aktualisieren sich, sobald du die App öffnest.
+- **Erinnerungen:** In MenuPilot unter Einstellungen › Erinnerungen einschalten und die Android-Frage nach Benachrichtigungen mit «Zulassen» beantworten. Erinnert wird an Einkaufstag, Auftauen, Marinieren, Ablaufdaten, Vorbereitung und Küchen-Aufgaben. Alles wird auf dem Handy geplant, es braucht keinen Server.

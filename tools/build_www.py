@@ -12,7 +12,7 @@ assert repo == '' or re.fullmatch(r'[\w.-]+/[\w.-]+', repo)
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'www'
 shutil.rmtree(out, ignore_errors=True); out.mkdir()
-for f in ['index.html', 'app.css']:
+for f in ['index.html', 'app.css', 'privacypolicy.html']:
     shutil.copy(src / f, out / f)
 shutil.copytree(src / 'js', out / 'js')
 if not (src / 'icons').is_dir():  # Symbole sind nicht im Repository (.gitignore), sie werden erzeugt
@@ -63,6 +63,7 @@ info = {'version': version, 'channel': channel, 'repo': repo, 'build': build, 'l
 html = (out / 'index.html').read_text(encoding='utf-8')
 connect = "'self' https://api.github.com" if channel == 'direct' else "'self'"
 connect += ' https://world.openfoodfacts.org'
+connect += ' https://*.ts.net'  # eigenes NAS über Tailscale (gemeinsamer Speicher, nur privates Netz)
 connect += ''.join(' ' + o for o in lp_origins)
 csp = (f"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
        f"connect-src {connect}; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'")

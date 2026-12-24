@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.15.0
+
+- **Einkaufsliste in der neuen App «Einkauf»:** Ist LifePilot eingeschaltet, schickt MenuPilot die offene Einkaufsliste (Menüplan und eigene Artikel) an «Einkauf». Was du dort abhakst, landet hier im Vorrat. Ohne LifePilot bleibt alles wie bisher.
+
 ## 2.14.1
 
 - **LifePilot-Adresse eingebaut:** Die App kennt jetzt die Adressen von LifePilot auf deinem NAS (Hub und Security Center, nur im privaten Tailscale-Netz). Eingeschaltet wird es erst unter Einstellungen › LifePilot, nachdem das Gerät in der Verwaltungsseite eingetragen ist. Ist LifePilot nicht erreichbar, läuft MenuPilot normal weiter.

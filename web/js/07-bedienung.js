@@ -148,9 +148,9 @@ function findCat(name){let n=name.toLowerCase();return lCatalog().find(c=>c.name
 function lAdd(name,spec,extra={}){let L=curList();name=name.trim();if(!name)return;let c=findCat(name)||{name:name.charAt(0).toUpperCase()+name.slice(1),cat:'so',emoji:lEmoji(name,'so')};
  let ex=L.items.find(i=>i.name.toLowerCase()===c.name.toLowerCase());if(ex){if(spec)ex.spec=spec;if(extra.row){ex.row=extra.row;ex.from=extra.from}save();return ex}
  let it={id:uid('i'),name:c.name,emoji:c.emoji,cat:c.cat,key:c.key||null,spec:spec||'',ts:Date.now(),...extra};L.items.push(it);save();return it}
-function lBought(id){let L=curList(),i=L.items.findIndex(x=>x.id===id);if(i<0)return;let it=L.items[i];L.items.splice(i,1);
+function lBought(id,list,dt){let L=list||curList(),i=L.items.findIndex(x=>x.id===id);if(i<0)return;let it=L.items[i];L.items.splice(i,1);
  let r=S.listRecent[it.name]=S.listRecent[it.name]||{name:it.name,emoji:it.emoji,cat:it.cat,key:it.key,dates:[]};r.last=TODAY;r.emoji=it.emoji;r.cat=it.cat;if(r.dates.at(-1)!==TODAY)r.dates.push(TODAY);r.dates=r.dates.slice(-12);
- if(it.row&&it.key&&I[it.key]){try{completePurchase([it.row]);toast(it.name+' eingekauft – im Vorrat erfasst.')}catch(e){console.error(e)}}
+ if(it.row&&it.key&&I[it.key]){try{completePurchase([it.row],dt);toast(it.name+' eingekauft – im Vorrat erfasst.')}catch(e){console.error(e)}}
  S.listUndo={item:it,list:L.id};save()}
 function againSuggest(L){let have=new Set(L.items.map(i=>i.name.toLowerCase()));return Object.values(S.listRecent).filter(r=>r.dates.length>=2&&!have.has(r.name.toLowerCase())).map(r=>{let ds=r.dates,iv=0;for(let j=1;j<ds.length;j++)iv+=diffDays(ds[j-1],ds[j]);iv/=ds.length-1;return{...r,iv,due:diffDays(r.last,TODAY)>=Math.max(2,iv*.9)}}).filter(r=>r.due).sort((a,b)=>b.dates.length-a.dates.length).slice(0,8)}
 function inSeasonNow(k){let s=(I[k]&&I[k].s)||'',m=date(TODAY).getMonth()+1,fresh=false;for(const t of s.split(' ')){let mm=/^([FLG])(\d+)-(\d+)$/.exec(t);if(!mm)continue;let a=+mm[2],b=+mm[3],inr=a<=b?m>=a&&m<=b:m>=a||m<=b;if(inr&&mm[1]!=='G')fresh=true}return fresh}

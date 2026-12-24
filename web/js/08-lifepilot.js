@@ -21,11 +21,32 @@ function lpEntries(){let[a,b]=lpMonth(),fc=financial(a,b).lifepilot;S.lpSent=S.l
  return fc.entries.map(e=>{let s=S.lpSent[e.purchase_ref];let rev=!s?1:(s.amount!==e.amount_minor?s.rev+1:s.rev);return{e:{...e,rev},changed:!s||s.amount!==e.amount_minor||!s.ok}})}
 
 /** Empfang (Kontrollstufe 3): nur Budget von «Finanzen», Felder prüfen, älterer Stand wird nicht übernommen. */
-function lpReceive(m){if(m.message_type!=='finance.food-budget.v1'||m.verified_source!=='finanzen')return true;let p=m.payload||{};
+function lpReceive(m){if(m.message_type==='menu.shopping-bought.v1')return m.verified_source==='einkauf'?lpBought(m.payload||{}):true;if(m.message_type!=='finance.food-budget.v1'||m.verified_source!=='finanzen')return true;let p=m.payload||{};
  let ok=/^\d{4}-\d{2}-\d{2}$/.test(p.period_start)&&/^\d{4}-\d{2}-\d{2}$/.test(p.period_end)&&['ok','knapp','ueberschritten'].includes(p.status)&&typeof p.as_of==='string'&&
   ['budget_minor','remaining_minor','week_budget_minor'].every(k=>p[k]===undefined||Number.isSafeInteger(p[k]));
  if(!ok)return true;if(S.lpBudget&&S.lpBudget.as_of>p.as_of)return true;
  S.lpBudget={period_start:p.period_start,period_end:p.period_end,status:p.status,budget_minor:p.budget_minor,remaining_minor:p.remaining_minor,week_budget_minor:p.week_budget_minor,as_of:p.as_of};return true}
+
+/* ---------- «Einkauf» (2.15): alle offenen Artikel aller Listen als ein Stand senden, «gekauft» in den Vorrat übernehmen ---------- */
+const LP_UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const lpTxt=(s,n)=>String(s??'').replace(/[\u0000-\u001f]+/g,' ').trim().slice(0,n);
+// Menüplan-Artikel: Referenz je Einkaufstag und Zutat (bleibt gleich, wenn sich nur die Menge ändert); eigene Artikel: je Eintrag
+const lpShopKey=it=>it.from==='plan'&&it.row?'shop|'+it.row.date+'|'+it.key:'shop|'+it.id;
+function lpShopList(){ensureL();syncPlan();let seen=new Set(),out=[];
+ for(let l of S.lists)for(let it of l.items){let ref=lpRef(lpShopKey(it)),name=lpTxt(it.name,80);if(!LP_UUID.test(ref)||seen.has(ref)||!name)continue;seen.add(ref);
+  let e={ref,name,cat:LCAT[it.cat]?it.cat:'so'},spec=lpTxt(it.spec,160);if(spec)e.spec=spec;
+  if(it.row){e.due=it.row.date;let st=lpTxt(it.row.store,40),c=lpMinor(it.row.offerCost??it.row.regularCost);if(st)e.store=st;if(c>0)e.est_minor=c}out.push(e)}
+ return out.slice(0,150)}
+/** Unbekannte oder schon verarbeitete Referenzen haben keine Wirkung (gleiche Meldung zweimal = einmal im Vorrat). */
+function lpBought(p){if(!Array.isArray(p.items)||p.items.length>200)return true;ensureL();
+ for(let b of p.items){if(!b||!LP_UUID.test(b.ref||'')||!/^\d{4}-\d{2}-\d{2}$/.test(b.date||''))continue;
+  let k=Object.keys(S.refs||{}).find(x=>x.startsWith('shop|')&&S.refs[x]===b.ref);if(!k)continue;
+  for(let l of S.lists){let it=l.items.find(i=>lpShopKey(i)===k);if(it){lBought(it.id,l,b.date>TODAY?TODAY:b.date);break}}
+  delete S.refs[k]}                                   // wird die Zutat später wieder gebraucht, ist es ein neuer Wunsch
+ return true}
+async function lpSendShop(){let items=lpShopList(),h=JSON.stringify(items),l=S.lpShop;if(l&&l.h===h&&Date.now()-l.at<12*3600e3)return false;
+ let r=await lpClient.send('menu.shopping-list.v1','einkauf',{as_of:new Date().toISOString(),items},'Offene Einkäufe für «Einkauf»');
+ if(r.result!=='forward'&&r.result!=='duplicate')return false;S.lpShop={h,at:Date.now()};return true}
 
 var lpBusy=false;
 async function lpTick(){if(!lpClient||!lpClient.enabled()||lpBusy)return;lpBusy=true;
@@ -33,9 +54,10 @@ async function lpTick(){if(!lpClient||!lpClient.enabled()||lpBusy)return;lpBusy=
   for(let{e,changed}of lpEntries()){if(!changed)continue;
    let r=await lpClient.send('menu.food-costs.v1','finanzen',e,'Einkaufskosten für «Finanzen»');
    if(r.result==='forward'||r.result==='duplicate'){S.lpSent[e.purchase_ref]={amount:e.amount_minor,rev:e.rev,ok:true};dirty=true}}
-  let before=JSON.stringify(S.lpBudget||null);await lpClient.receive(m=>lpReceive(m));
+  let before=JSON.stringify(S.lpBudget||null);let got=await lpClient.receive(m=>lpReceive(m));if(got)dirty=true;
   if(JSON.stringify(S.lpBudget||null)!==before)dirty=true;
-  if(dirty){save();if(['shop','settings'].includes(tab))render()}}
+  if(await lpSendShop())dirty=true;
+  if(dirty){save();if(['shop','settings','liste','pantry'].includes(tab)&&!$('dlg').open)render()}}
  catch(e){}finally{lpBusy=false}}
 
 const lpChf=r=>'CHF '+(r/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -45,7 +67,7 @@ function lpBudgetPanel(){let b=S.lpBudget;if(!lpClient||!lpClient.enabled()||!b)
 function lpCard(){if(!lpClient)return'';let c=lpClient.cfg(),st=lpClient.status();
  if(!LP_ORIGINS.length)return`<section class="panel"><h3>LifePilot <span class="chip">nicht verfügbar</span></h3><p class="muted">Diese App-Version wurde ohne LifePilot-Server gebaut.</p></section>`;
  return`<section class="panel" id="lpcard"><h3>LifePilot ${c.enabled?'<span class="chip">ein</span>':'<span class="chip">aus</span>'}</h3>
- <p class="muted">Verbindet MenuPilot über den LifePilot-Hub mit «Finanzen». Gesendet werden nur geplante und bezahlte Einkaufskosten (Datum, Geschäft, Betrag) – keine Gesundheits- oder Ernährungsdaten.</p>
+ <p class="muted">Verbindet MenuPilot über den LifePilot-Hub mit «Finanzen» und «Einkauf». An «Finanzen» gehen nur geplante und bezahlte Einkaufskosten (Datum, Geschäft, Betrag), an «Einkauf» nur die offene Einkaufsliste – keine Gesundheits- oder Ernährungsdaten.</p>
  ${c.enabled?`<p>Sicherheitsstatus: ${esc(st.state||'noch nicht geprüft')} · Generation ${esc(String(st.epoch))}</p>${lpClient.exchangeAllowed()?'':'<p><b>Austausch pausiert:</b> LifePilot ist gerade nicht erreichbar. MenuPilot funktioniert normal, der Austausch läuft von selbst weiter.</p>'}`:''}
  <div class="form"><label>Hub-Adresse <input id="lphub" value="${esc(c.hub||LP_ORIGINS[0]||'')}"></label><label>Security-Center-Adresse <input id="lpsc" value="${esc(c.sc||LP_ORIGINS[1]||'')}"></label><label>Schlüssel-ID dieses Geräts <input id="lpkey" value="${esc(c.keyId||'')}" placeholder="z. B. menu-s24"></label></div>
  <p><button type="button" class="btn primary" data-act="lpsave" data-on="${c.enabled?0:1}">${c.enabled?'Ausschalten':'Einschalten'}</button> <button type="button" class="btn" data-act="lppub">Öffentlichen Schlüssel anzeigen</button></p>

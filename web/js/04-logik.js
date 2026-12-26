@@ -1,6 +1,6 @@
 'use strict';
 // ===== MenuPilot v2 – Logik (ohne DOM, automatisiert testbar) =====
-const APP_VERSION='2.14.0';
+const APP_VERSION='2.16.0';
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)};
@@ -33,7 +33,7 @@ const seasonalProduce=month=>Object.values(I).filter(i=>i.season&&!i.season.I).m
 const FLAG_NAMES={j:'Genuss',m:'Meal-Prep',f:'Tiefkühlgeeignet',t:'Zum Mitnehmen',k:'Kalt',o:'One-Pot',b:'Ofengericht',g:'Grillgericht',w:'Aufwendiger / Wochenende',e:'Wenig Zeit / Energie',r:'Resteverwertung',a:'Besonderer Anlass',s:'Suppe / Eintopf',l:'Salat / Bowl'};
 function mkRecipe(o){let fl=new Set(String(o.flags||'').replace(/\s/g,'').split('').filter(Boolean));if(typeof GENUSS_IDS!=='undefined'&&GENUSS_IDS.has(o.id))fl.add('j');let seasons=o.seasons==='J'?['F','S','H','W']:String(o.seasons).split('').filter(c=>'FSHW'.includes(c));let [prep,active,passive]=o.t;let r={id:o.id,name:o.name,meal:o.meal,cuisine:o.cuisine,seasons,yearRound:o.seasons==='J',time:{prep,active,passive,total:prep+active+passive},hands:prep+active,diff:o.diff||1,flags:fl,items:o.items,steps:o.steps,source:o.source||'MenuPilot-Eigenrezept',updated:o.updated||DATA_VERSION,custom:!!o.custom,occ:o.occ||OCC[o.id]||[],baseItems:o.items,subst:[],needsFreezer:false};return r}
 let RX=new Map(),R=[];
-function rebuildRecipes(){R=RAW.map(([id,name,meal,cuisine,seasons,t,diff,flags,items,steps])=>mkRecipe({id,name,meal,cuisine,seasons,t,diff,flags,items,steps}));for(let c of (S&&S.customRecipes)||[]){try{let m=mkRecipe(Object.assign({},c,{custom:true}));for(const f of ['origin','imported','source'])if(c[f])m[f]=c[f];R.push(m)}catch(e){}}const nf=S&&S.settings&&S.settings.freezer==='none';for(let r of R){if(!nf){r.items=r.baseItems;r.subst=[];r.needsFreezer=false;continue}let it={},sub=[],bad=false;for(let [k,a] of Object.entries(r.baseItems)){if(k in NOFREEZE){let m=NOFREEZE[k];if(!m){bad=true;it[k]=a;continue}let names=[];for(let [nk,f] of Object.entries(m)){it[nk]=(it[nk]||0)+a*f;names.push(I[nk].name)}sub.push(`${I[k].name} → ${names.join(' + ')}`)}else it[k]=(it[k]||0)+a}r.items=it;r.subst=sub;r.needsFreezer=bad;if(r.flags.has('f')){}}
+function rebuildRecipes(){R=RAW.map(([id,name,meal,cuisine,seasons,t,diff,flags,items,steps])=>{let r=mkRecipe({id,name,meal,cuisine,seasons,t,diff,flags,items,steps}),q=typeof RSRC!=='undefined'&&RSRC[id];if(q){r.source=q[1];r.srcLabel=q[0];r.srcNote=q[2]||''}return r});for(let c of (S&&S.customRecipes)||[]){try{let m=mkRecipe(Object.assign({},c,{custom:true}));for(const f of ['origin','imported','source'])if(c[f])m[f]=c[f];R.push(m)}catch(e){}}const nf=S&&S.settings&&S.settings.freezer==='none';for(let r of R){if(!nf){r.items=r.baseItems;r.subst=[];r.needsFreezer=false;continue}let it={},sub=[],bad=false;for(let [k,a] of Object.entries(r.baseItems)){if(k in NOFREEZE){let m=NOFREEZE[k];if(!m){bad=true;it[k]=a;continue}let names=[];for(let [nk,f] of Object.entries(m)){it[nk]=(it[nk]||0)+a*f;names.push(I[nk].name)}sub.push(`${I[k].name} → ${names.join(' + ')}`)}else it[k]=(it[k]||0)+a}r.items=it;r.subst=sub;r.needsFreezer=bad;if(r.flags.has('f')){}}
  RX=new Map(R.map(r=>[r.id,r]));NUT.clear()}
 const hasFreezer=()=>S.settings.freezer!=='none';
 const recipe=id=>RX.get(id);
@@ -218,7 +218,7 @@ function cravingDay(kind,slot,from){let f=[TODAY,S.settings.planStart||'',from||
 function placeCraving(o){let slot=o.slot||'d',d=o.date&&o.date!=='flex'?o.date:cravingDay(o.type,slot,o.from);S.cravings=S.cravings||[];S.days[d]=S.days[d]||{};
  if(o.type==='koch'&&recipe(o.id))S.days[d][slot]={t:'r',id:o.id,manual:true,why:['😋 Dein Gelüst – geniessen!']};
  else if(o.type==='aus'){S.events=(S.events||[]).filter(e=>!(e.date===d&&e.slot===slot&&e.source==='craving'));S.events.push({date:d,slot,title:'😋 '+(o.text||'Gelüst'),cost:o.cost||null,source:'craving'})}
- else{S.extras=S.extras||{};(S.extras[d]=S.extras[d]||[]).push({name:o.text||'Gelüst',kcal:Math.round(+o.kcal||200)})}
+ else{S.extras=S.extras||{};(S.extras[d]=S.extras[d]||[]).push(Object.assign({name:o.text||'Gelüst',kcal:Math.round(+o.kcal||200)},o.cost>0?{cost:+o.cost}:{}))}
  S.cravings.push({id:'c'+Date.now().toString(36),text:o.text||'',type:o.type,date:d,slot:o.type==='klein'?'':slot});return d}
 // Gegessen erfassen (mit Foto/Portion); Fotos werden nach 45 Tagen entfernt
 function logEaten(d,k,id,portion,photo){S.eaten=S.eaten||{};S.eaten[d+'|'+k]={id,portion:Math.max(.25,Math.min(3,+portion||1)),at:Date.now(),...(photo?{photo}:{})};for(const [key,v] of Object.entries(S.eaten)){if(v.photo&&key.slice(0,10)<add(TODAY,-45))delete v.photo}return S.eaten[d+'|'+k]}
@@ -293,6 +293,12 @@ function buildCtx(d){let st=S.settings,month=date(d).getMonth()+1,lastSeen={},ev
  let wasteProne=new Set();let wc={};for(let w of S.waste.filter(w=>diffDays(w.date,d)<=120&&w.key))wc[w.key]=(wc[w.key]||0)+1;for(let k in wc)if(wc[k]>=2)wasteProne.add(k);
  let fam=familiarity(hist,d);let mgaps=S.settings.microPlan===false?[]:microGaps(d);let goal=goalOf(d),fibLow=false,cravingNear=[add(d,-1),d,add(d,1)].some(x=>(S.cravings||[]).some(c=>c.date===x));{let a=analysis(add(d,-7),7);fibLow=a.avg.fib>0&&a.avg.fib<FIB_REF}let bkWeek=0;{let mo=monday(d);for(let x=mo;x<d;x=add(x,1))for(const kk of['l','d']){let sl=slotOf(x,kk);if(sl.t==='r'&&recipe(sl.id)&&recipe(sl.id).flags.has('B'))bkWeek++}}
  let p=dayProfile(d);let gl=slotOf(d,'l');let genussToday=gl.t==='r'&&recipe(gl.id)&&recipe(gl.id).flags.has('j');return{goal,fibLow,cravingNear,freq,nextSeen,urgent,genussToday,genussWeek,tamilWeek,theme:dayTheme(d),psWeek,ingWeek,festive:!!p.holiday,date:d,dayIdx:wd(d),month,season:seasonOf(d),lastSeen,everSeen,recentCuisines,recentProteins,meatWeek,fishWeek,legumeWeek,newRatio:recentMains.length?news/recentMains.length:0,pantryKeys,expiring,openPerishables,wasteProne,budget:p.budget,dayType:p.type,busy:p.busy,training:p.training,...fam,bkWeek,mgaps}}
+// Drei Empfehlungen: beste Passung, aber verschieden (Küche, Hauptprotein), nicht das aktuelle und nicht kürzlich geplante Gericht.
+function topThree(list,curId,offset=0){let pool=list.filter(x=>x.r.id!==curId&&x.fit!==false&&x.sc.parts.variety!==0);if(pool.length<3)pool=list.filter(x=>x.r.id!==curId);
+ pool=pool.slice(0,60);let order=[],rest=pool.slice();
+ while(rest.length){let grp=order.slice(order.length-order.length%3);let cu=new Set(grp.map(x=>x.r.cuisine)),pr=new Set(grp.map(x=>mainProtein(x.r)));
+  let i=rest.findIndex(x=>!cu.has(x.r.cuisine)&&!pr.has(mainProtein(x.r)));if(i<0)i=0;order.push(rest.splice(i,1)[0])}
+ let pages=Math.max(1,Math.floor(order.length/3)),o=offset%pages;return order.slice(o*3,o*3+3)}
 function candidates(meal,ctx,filter){let all=R.filter(r=>r.meal===meal&&!excluded(r)&&(!filter||filter(r)));let seasonal=all.filter(r=>r.seasons.includes(ctx.season));return seasonal.length>=8?seasonal:all}
 function choose(meal,ctx,rand,filter,boost){let c=candidates(meal,ctx,filter);if(ctx.urgent&&ctx.urgent.size&&!ctx.themeSlot){let u=c.filter(r=>Object.keys(r.items).some(k=>ctx.urgent.has(k)));if(u.length)c=u}if(ctx.themeSlot&&THEMES[ctx.themeSlot.theme].strict){let t=R.filter(r=>r.meal===meal&&!excluded(r)&&themeMatch(r,ctx.themeSlot));if(t.length)c=t}if(!c.length)return null;let best=null;for(let r of c){let sc=scoreRecipe(r,ctx);let t=sc.total+(boost&&sc.parts.variety>0?boost(r):0)+rand()*.04;if(!best||t>best.t)best={r,t,sc}}return best}
 function legDinnerWeek(d){for(let x=monday(d);x<d;x=add(x,1)){let s=slotOf(x,'d');if(s.t==='r'&&recipe(s.id)&&bloatScore(recipe(s.id))>.6)return true}return false}
@@ -309,6 +315,8 @@ function generate(from,ndays,opts={}){if(!opts.noEatOut)planEatingOut(from,add(f
     let nextWork=dayProfile(add(d,1)).type!=='frei'&&!dayProfile(add(d,1)).away;let batchDay=hasFreezer()&&st.batch&&wd(d)===st.batchDay&&!p.busy&&freezerFree()>1.5;
     let nextRule=slotRule(add(d,1),'l');let dFilter=r=>(!batchDay||r.flags.has('f'))&&(st.bloatMode!=='immer'||bloatScore(r)<=.6);let c=choose('H',ctx,rand,dFilter,r=>(st.leftovers&&nextWork&&nextRule&&fitsRule(r,nextRule)?.3:0)+(p.sport?(nutrition(r).kcal>=650?.35:0)+(nutrition(r).c>=70?.25:0):0)+(wd(d)>=3&&st.bloatMode!=='immer'&&!legDinnerWeek(d)&&bloatScore(r)>.6?.4:0)+(r.flags.has('B')&&(st.bkPerWeek??2)>0&&!(ctx.lastSeen[r.id]&&diffDays(ctx.lastSeen[r.id],d)<st.repeatDays)&&!(ctx.nextSeen&&ctx.nextSeen[r.id])?(ctx.bkWeek<1&&wd(d)>=2?.5:ctx.bkWeek===1&&(st.bkPerWeek??2)>=2&&wd(d)>=5?.3:0):0));if(c&&p.sport)c.sc.why.unshift('Sporttag: reichlich Kohlenhydrate zum Auffüllen');if(!c&&batchDay)c=choose('H',ctx,rand);
     day.d=c?{t:'r',id:c.r.id,why:c.sc.why.slice(0,2)}:{t:'none'};if(c&&batchDay&&c.r.flags.has('f')){day.d.fzExtra=2;day.d.why=['Meal-Prep: 2 Portionen zusätzlich für den Tiefkühler',...day.d.why].slice(0,2)}}}}
+ if(!opts.noQuota)ensureTamil(from,add(from,ndays-1));
+ if(!opts.noBudget)fitBudget(from,add(from,ndays-1));
  if(S.settings.zeroWaste&&!opts.noOpt)zeroWaste(from,add(from,Math.min(Math.max(ndays,7),21)-1));
  return S.days}
 
@@ -317,5 +325,5 @@ function generate(from,ndays,opts={}){if(!opts.noEatOut)planEatingOut(from,add(f
 function planStartDate(){let p=S.settings.planStart;return p&&p>TODAY?p:null}
 function applyPlanStart(){let p=planStartDate();if(!p)return 0;let n=0;for(let d of Object.keys(S.days)){if(d<TODAY||d>=p)continue;let day=S.days[d];for(let k of Object.keys(day)){let s=day[k];if(s&&!s.manual&&!S.done[doneKey(d,k)]){delete day[k];n++}}if(!Object.keys(day).length)delete S.days[d]}return n}
 function planEnd(){let e=null;for(let [d,day] of Object.entries(S.days)){if(d<TODAY||(e&&d<=e))continue;if(Object.values(day).some(x=>x&&x.t&&x.t!=='none'))e=d}return e}
-function extendPlan(){if(S.settings.yearPlan===false)return 0;let target=add(TODAY,364),e=planEnd(),from=e&&e>=TODAY?add(e,1):TODAY;if(S.settings.planStart&&from<S.settings.planStart)from=S.settings.planStart;if(from>target)return 0;let dt=date(from),monthEnd=iso(new Date(dt.getFullYear(),dt.getMonth()+1,0));let to=monthEnd<target?monthEnd:target,n=diffDays(from,to)+1;generate(from,n,{noOpt:true});return n}
+function extendPlan(){if(S.settings.yearPlan===false)return 0;let target=add(TODAY,364),e=planEnd(),from=e&&e>=TODAY?add(e,1):TODAY;if(S.settings.planStart&&from<S.settings.planStart)from=S.settings.planStart;if(from>target)return 0;let dt=date(from),monthEnd=iso(new Date(dt.getFullYear(),dt.getMonth()+1,0));let to=monthEnd<target?monthEnd:target,n=diffDays(from,to)+1;generate(from,n,{noOpt:true,noBudget:from>add(TODAY,35)});return n}
 

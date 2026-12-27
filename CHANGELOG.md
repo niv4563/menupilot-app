@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.16.2
+- **Menüplan ohne Einkauf:** Im Menüplan stehen nur noch die Gerichte. Einkaufs-Kennzahlen (Einkauf im Zeitraum, Verderb-Risiko), die Liste der geteilten Einkäufe, die Markierung «Einkauf» an den Tagen und die Budget-Karte sind dort entfernt – alles bleibt im Bereich «Einkauf».
+
 ## 2.16.1
 - **Monatsbudget auch für bestehende Pläne:** Pläne, die noch mit einer älteren Version erstellt wurden, werden beim Start (einmal pro Tag) und nach einer Budgetänderung an das Monatslimit angepasst – für den aktuellen und den nächsten Monat. Vorher wirkte das Budget nur beim Neuplanen (im Test: Januar CHF 605 → 554).
 

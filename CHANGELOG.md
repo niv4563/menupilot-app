@@ -1,5 +1,15 @@
 # Änderungen
 
+## 2.16.0
+- **Immer 3 Empfehlungen:** Beim Tauschen eines Gerichts schlägt MenuPilot zuerst drei passende, verschiedene Gerichte vor (andere Küche, anderes Hauptprotein, nichts kürzlich Geplantes). «🔄 3 andere» zeigt drei weitere, «Rezept» zeigt das Gericht mit «Zurück zu den Vorschlägen». Darunter kannst du wie bisher selbst suchen und aussuchen.
+- **24 echte Rezepte von Schweizer Plattformen:** 8 von Swissmilk, 6 von Fooby, 8 von Migusto und 2 von Betty Bossi. Zutaten und Mengen stammen aus dem Original (auf 1 Portion umgerechnet), die Anleitung ist in eigenen, klaren Schritten geschrieben. Jedes Rezept zeigt seine Quelle mit Link zum Original. «Ghackets mit Hörnli» ist durch die Migusto-Fassung ersetzt.
+- **Übersichtliche Kochanleitung:** Grosse Kennzahlen (Zeit, Portionen, Kosten, kcal), Zutaten links mit «✓ im Vorrat», Schritte als nummerierte Karten zum Abhaken. In jedem Schritt sind Zutaten, Temperaturen und Zeiten hervorgehoben, die Mengen dazu stehen direkt darunter, Timer starten mit einem Tipp. Nährwerte, Kosten, Lagerung usw. sind eingeklappt.
+- **Monatsbudget Essen:** Standard CHF 600 für alles rund ums Essen (Einkauf, auswärts, Gelüste), davon 10 % Reserve – geplant wird bis CHF 540. Die Karte «💰 Essen im …» im Menüplan und beim Einkauf zeigt den Stand. Ist der Plan zu teuer, ersetzt MenuPilot teure Gerichte durch gleich gut passende, die Zutaten mit anderen Mahlzeiten der Woche teilen (gemessen an der echten Einkaufsliste mit ganzen Packungen). Protein und Energie bleiben dabei erhalten, tamilische Gerichte, Genussgerichte und Gelüste werden nie weggespart. Einstellbar unter Einstellungen › Alltag.
+- **Kosten an «Finanzen» inklusive Reserve:** Über LifePilot gehen neu auch geplante Auswärtsessen (Kategorie «auswärts»), Gelüste mit Kosten und einmal pro Monat die Reserve mit.
+- **Kochzeiten → Privatplaner, gespeichert auf dem NAS:** Neuer Knopf im Menüplan. MenuPilot berechnet für die nächsten 14 Tage die Kochfenster (Start = Essenszeit minus Gesamtzeit; Büro-Mittagessen am Vorabend) und legt sie automatisch bei LifePilot auf deinem NAS ab (Vertrag «menu.cooking-plan.v1», braucht LifePilot 0.5.0). Es entstehen keine Dateien auf PC oder Handy; auf dem NAS bleibt nur der neuste Stand. Der Privatplaner holt sie dort ab, sobald er angeschlossen ist.
+- **Tamilische Küche pro Woche verbindlich:** Das Wochenziel wird nach dem Planen sicher erreicht (vorher nur bevorzugt).
+- Gelüste «klein» und «auswärts» haben ein Kostenfeld.
+
 ## 2.15.0
 
 - **Einkaufsliste in der neuen App «Einkauf»:** Ist LifePilot eingeschaltet, schickt MenuPilot die offene Einkaufsliste (Menüplan und eigene Artikel) an «Einkauf». Was du dort abhakst, landet hier im Vorrat. Ohne LifePilot bleibt alles wie bisher.

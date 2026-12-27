@@ -67,7 +67,7 @@ function lpBudgetPanel(){let b=S.lpBudget;if(!lpClient||!lpClient.enabled()||!b)
 function lpCard(){if(!lpClient)return'';let c=lpClient.cfg(),st=lpClient.status();
  if(!LP_ORIGINS.length)return`<section class="panel"><h3>LifePilot <span class="chip">nicht verfügbar</span></h3><p class="muted">Diese App-Version wurde ohne LifePilot-Server gebaut.</p></section>`;
  return`<section class="panel" id="lpcard"><h3>LifePilot ${c.enabled?'<span class="chip">ein</span>':'<span class="chip">aus</span>'}</h3>
- <p class="muted">Verbindet MenuPilot über den LifePilot-Hub mit «Finanzen» und «Einkauf». An «Finanzen» gehen nur geplante und bezahlte Einkaufskosten (Datum, Geschäft, Betrag), an «Einkauf» nur die offene Einkaufsliste – keine Gesundheits- oder Ernährungsdaten.</p>
+ <p class="muted">Verbindet MenuPilot über den LifePilot-Hub mit «Finanzen», «Einkauf» und dem Privatplaner. An «Finanzen» gehen nur geplante und bezahlte Einkaufskosten (Datum, Geschäft, Betrag), an «Einkauf» nur die offene Einkaufsliste, an den Privatplaner nur die Kochzeiten – keine Gesundheits- oder Ernährungsdaten.</p>
  ${c.enabled?`<p>Sicherheitsstatus: ${esc(st.state||'noch nicht geprüft')} · Generation ${esc(String(st.epoch))}</p>${lpClient.exchangeAllowed()?'':'<p><b>Austausch pausiert:</b> LifePilot ist gerade nicht erreichbar. MenuPilot funktioniert normal, der Austausch läuft von selbst weiter.</p>'}`:''}
  <div class="form"><label>Hub-Adresse <input id="lphub" value="${esc(c.hub||LP_ORIGINS[0]||'')}"></label><label>Security-Center-Adresse <input id="lpsc" value="${esc(c.sc||LP_ORIGINS[1]||'')}"></label><label>Schlüssel-ID dieses Geräts <input id="lpkey" value="${esc(c.keyId||'')}" placeholder="z. B. menu-s24"></label></div>
  <p><button type="button" class="btn primary" data-act="lpsave" data-on="${c.enabled?0:1}">${c.enabled?'Ausschalten':'Einschalten'}</button> <button type="button" class="btn" data-act="lppub">Öffentlichen Schlüssel anzeigen</button></p>
@@ -81,3 +81,15 @@ document.addEventListener('click',async e=>{let a=e.target.closest('[data-act^="
 
 window.addEventListener('load',()=>{if(!lpClient||!lpClient.enabled())return;{const why=lpClient.initialLock();if(why)lpOverlay(true,why);}
  lpTick();setInterval(lpTick,60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lpTick()})});
+
+/* Kochzeiten an den Privatplaner (Vertrag «menu.cooking-plan.v1», Status vorbereitet).
+   Wird automatisch gesendet, sobald LifePilot eingeschaltet ist; LifePilot bewahrt auf dem NAS nur den neusten Stand auf.
+   Nur bei Änderungen senden (Prüfsumme), keine Gesundheits- oder Finanzdaten. */
+var lpCookState={msg:''};
+function lpCookStatus(){if(!lpClient||!lpClient.enabled())return null;return lpCookState.msg||'Noch nicht gesendet – wird beim nächsten Austausch übertragen.'}
+async function lpCookTick(){if(!lpClient||!lpClient.enabled()||!lpClient.exchangeAllowed()||typeof cookingPlan!=='function')return;
+ let f=[TODAY,S.settings.planStart||''].sort().pop(),pl=cookingPlan(f,add(f,13)),sum=JSON.stringify(pl.sessions);if(S.lpCookSum===sum)return;
+ try{let r=await lpClient.send('menu.cooking-plan.v1','privatplaner',{period_start:pl.period.from,period_end:pl.period.to,sessions:pl.sessions,as_of:pl.as_of},'Kochzeiten für den Privatplaner');
+  if(r.result==='forward'||r.result==='duplicate'){S.lpCookSum=sum;lpCookState.msg='Übertragen am '+new Date().toLocaleString('de-CH')+'.';save()}else lpCookState.msg=/Freigabe/.test(r.reason||'')?'Noch keine Freigabe: In der LifePilot-Verwaltung bei «3. Freigaben erteilen» einmal klicken.':/Nachrichtentyp/.test(r.reason||'')?'LifePilot auf dem NAS ist noch nicht aktualisiert (kennt die Kochzeiten noch nicht).':'Von LifePilot abgewiesen: '+String(r.reason||r.result||'?').slice(0,80)}
+ catch(err){lpCookState.msg=(err&&err.code==='unverifiable')?'Austausch pausiert – LifePilot gerade nicht erreichbar. MenuPilot versucht es später automatisch wieder.':(err&&err.code==='locked')?'LifePilot ist gesperrt (Sicherheitssperre) – nichts übertragen.':'Übertragung fehlgeschlagen – MenuPilot versucht es später automatisch wieder.'}}
+window.addEventListener('load',()=>{if(!lpClient)return;setTimeout(lpCookTick,5000);setInterval(lpCookTick,10*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(lpCookTick,2000)})});

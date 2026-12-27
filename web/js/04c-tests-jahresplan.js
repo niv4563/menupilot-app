@@ -53,3 +53,27 @@ test('Gemeinsamer Speicher: Zusammenführen ohne Datenverlust',()=>{let b={setti
  let l2=JSON.parse(JSON.stringify(b)),r2=JSON.parse(JSON.stringify(b));l2.settings.a=7;l2._at=9;r2.settings.a=8;r2._at=3;ok(nasMergeState(b,l2,r2).settings.a===7,'gleiches Feld: neuere Änderung gilt');
  l2.settings.notify=true;r2.settings.notify=false;ok(nasMergeState(b,l2,r2).settings.notify===true,'gerätebezogene Einstellung bleibt');
  ok(nasCanon({_at:1,x:[{id:'b'},{id:'a'}]},true)===nasCanon({x:[{id:'a'},{id:'b'}],_at:2},true),'Fingerabdruck ohne Zeitstempel und Reihenfolge')});
+test('Monatsbudget: 600 CHF, 10 % Reserve, Plan bleibt unter dem Limit',()=>{fresh(true);rebuildRecipes();TODAY='2027-01-04';S.settings.monthBudget=600;S.settings.reservePct=10;let mb=monthBudget();ok(mb.limit===540&&mb.reserve===60,'Limit '+mb.limit+'/'+mb.reserve);
+ generate('2027-01-04',28,{seed:3,noBudget:true});let raw=monthCosts('2027-01').used;generate('2027-01-04',28,{seed:3});let mc=monthCosts('2027-01');ok(mc.used<=mc.total,'über dem Maximum: '+mc.used);ok(raw<=mc.limit||mc.used<raw-10,'Budget nicht berücksichtigt: '+raw+' → '+mc.used);
+ // sehr knappes Budget: Plan wird günstiger, aber Mahlzeiten bleiben geplant (keine leeren Teller)
+ S.settings.monthBudget=150;generate('2027-01-04',28,{seed:3,noBudget:true});let before=monthCosts('2027-01').used;generate('2027-01-04',28,{seed:3});let after=monthCosts('2027-01').used;ok(after<before,'nicht günstiger: '+before+' → '+after);ok(monthCosts('2027-01').over,'unerreichbares Limit muss als «über dem Limit» gemeldet werden');let empty=0;for(let i=0;i<28;i++)if(slotOf(add('2027-01-04',i),'d').t==='none')empty++;ok(empty===0,'leere Abende: '+empty);
+ // Negativ: unsinnige Eingaben fallen auf sichere Werte zurück
+ S.settings.monthBudget=-5;S.settings.reservePct=900;let m2=monthBudget();ok(m2.total===600&&m2.pct===50,'Rückfall '+m2.total+'/'+m2.pct)});
+test('Monatsbudget: Auswärts, Gelüste und Reserve gehen an «Finanzen»',()=>{fresh(true);rebuildRecipes();TODAY='2027-01-04';S.settings.monthBudget=600;S.settings.reservePct=10;S.events.push({date:'2027-01-15',slot:'d',title:'Pizzeria',cost:32.5,source:'spontan'});S.extras={'2027-01-12':[{name:'Glace',kcal:250,cost:4}]};
+ let lp=financial('2027-01-01','2027-01-31').lifepilot,E=lp.entries;let au=E.find(e=>e.budget_category==='auswaerts');ok(au&&au.amount_minor===3250&&au.kind==='planned','Auswärts fehlt');ok(E.some(e=>e.merchant==='Gelüst'&&e.amount_minor===400),'Gelüst fehlt');let rs=E.filter(e=>/^Reserve/.test(e.merchant));ok(rs.length===1&&rs[0].amount_minor===6000&&rs[0].date==='2027-01-01','Reserve '+JSON.stringify(rs));
+ ok(E.every(e=>['lebensmittel','auswaerts'].includes(e.budget_category)&&['planned','actual'].includes(e.kind)&&Number.isSafeInteger(e.amount_minor)&&e.amount_minor>=0&&(e.merchant||'').length<=60),'Vertragsfelder');
+ // Reserve nur bei Monatsbeginn, sonst nicht doppelt
+ ok(!financial('2027-01-04','2027-01-10').lifepilot.entries.some(e=>/^Reserve/.test(e.merchant)),'Reserve mitten im Monat');
+ let mc=monthCosts('2027-01');ok(Math.abs(mc.eatOut-32.5-(S.events.filter(e=>e.source==='plan'&&e.date.startsWith('2027-01')).length*(S.settings.eatOutBudget||0)))<0.01&&mc.extras===4,'Monatskosten '+mc.eatOut+'/'+mc.extras)});
+test('3 Empfehlungen: verschieden, ohne aktuelles Gericht, «3 andere» wiederholt nicht',()=>{fresh(true);rebuildRecipes();TODAY='2027-01-04';let d='2027-01-06',ctx=buildCtx(d);let list=R.filter(r=>r.meal==='H'&&!excluded(r)).map(r=>({r,sc:scoreRecipe(r,ctx),fit:true})).sort((a,b)=>b.sc.total-a.sc.total);let cur=list[0].r.id;
+ let a=topThree(list,cur,0),b=topThree(list,cur,1);ok(a.length===3&&b.length===3,'Anzahl');ok(!a.some(x=>x.r.id===cur),'aktuelles Gericht vorgeschlagen');ok(new Set(a.map(x=>x.r.cuisine)).size===3,'Küchen gleich');ok(!b.some(x=>a.some(y=>y.r.id===x.r.id)),'Wiederholung bei 3 andere')});
+test('Kochzeiten für den Privatplaner: Zeitfenster, Vorabend fürs Büro, gültige ICS',()=>{fresh(true);rebuildRecipes();TODAY='2027-01-04';generate('2027-01-04',7,{seed:5});let pl=cookingPlan('2027-01-04','2027-01-10');
+ ok(pl.schema==='menu.cooking-plan.v1'&&pl.sessions.length>=5,'zu wenige: '+pl.sessions.length);
+ ok(pl.sessions.every(x=>/^\d{2}:\d{2}$/.test(x.start)&&/^\d{2}:\d{2}$/.test(x.end)&&x.start<x.end&&/^[0-9a-f-]{36}$/.test(x.session_ref)&&x.title.length<=80),'Format');
+ // keine Kochzeit für Reste
+ for(let x of pl.sessions){let k=Object.keys(MEAL_KEYS).find(q=>MEAL_KEYS[q]===x.meal);ok(effective(x.for_date,k).t==='r','Rest/Auswärts als Kochzeit: '+x.for_date+' '+k)}
+ // Abendessen endet zur Essenszeit
+ let dn=pl.sessions.find(x=>x.meal==='abendessen');ok(dn&&dn.end===S.settings.times[4],'Ende '+(dn&&dn.end));
+ let b=cookingPlan('2027-01-04','2027-01-10');ok(JSON.stringify(b.sessions.map(x=>x.session_ref))===JSON.stringify(pl.sessions.map(x=>x.session_ref)),'Referenzen nicht stabil');
+ let ics=cookingICS(pl);ok(ics.startsWith('BEGIN:VCALENDAR')&&ics.trim().endsWith('END:VCALENDAR')&&(ics.match(/BEGIN:VEVENT/g)||[]).length===pl.sessions.length&&/TZID=Europe\/Zurich/.test(ics),'ICS');
+ ok(!/kcal|protein|gewicht|CHF/i.test(JSON.stringify(pl)),'fremde Daten im Kochplan')});

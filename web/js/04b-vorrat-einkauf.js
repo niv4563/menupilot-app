@@ -128,10 +128,15 @@ function financial(from,to){let sh=shopping(from,to),meals=0;for(let d=from;d<=t
 // Beträge in Rappen (Ganzzahl), stabile UUID je Eintrag als Schutz vor Doppelbuchung in FinancePilot.
 function lpRef(k){S.refs=S.refs||{};if(!S.refs[k]){let c=globalThis.crypto;S.refs[k]=c&&c.randomUUID?c.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);lpRef.dirty=true}return S.refs[k]}
 const lpMinor=v=>Math.round((+v||0)*100);
-function foodCosts(sh,from,to){lpRef.dirty=false;let g=new Map(),put=(kind,date,store,amt)=>{let k=kind+'|'+date+'|'+store;let e=g.get(k)||{kind,date,merchant:store,sum:0};e.sum+=amt;g.set(k,e)};
+function foodCosts(sh,from,to){lpRef.dirty=false;let g=new Map(),put=(kind,date,store,amt,cat='lebensmittel')=>{let k=kind+'|'+date+'|'+store+(cat==='lebensmittel'?'':'|'+cat);let e=g.get(k)||{kind,date,merchant:store,sum:0,cat};e.sum+=amt;g.set(k,e)};
  for(let r of sh.rows)put('planned',r.date,r.store,r.regularCost||0);
  for(let p of S.purchases.filter(p=>p.date>=from&&p.date<=to))put('actual',p.date,p.store,p.paid||0);
- let entries=[...g.entries()].map(([k,e])=>({purchase_ref:lpRef(k),trip_ref:lpRef('t|'+e.date+'|'+e.merchant),kind:e.kind,date:e.date,amount_minor:lpMinor(e.sum),currency:'CHF',budget_category:'lebensmittel',merchant:e.merchant})).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
+ // Auswärts essen und Gelüste (Monatsbudget «alles rund ums Essen»)
+ for(let e of S.events||[]){if(e.date<from||e.date>to||!(isEatOut(e)||e.source==='craving'))continue;let c=e.cost!=null?e.cost:(e.source==='plan'?S.settings.eatOutBudget:null);if(c>0)put('planned',e.date,String(e.title||'Auswärts essen').replace(/[\u0000-\u001f]/g,' ').slice(0,60),+c,'auswaerts')}
+ for(let[d,xs]of Object.entries(S.extras||{}))if(d>=from&&d<=to)for(let x of xs)if(x.cost>0)put('planned',d,'Gelüst',+x.cost);
+ // Reserve: einmal pro Monat, am Monatsersten (nur wenn der Zeitraum den Monatsersten enthält)
+ {let mb=monthBudget();if(mb.reserve>0&&from.slice(8)==='01')put('planned',from,'Reserve Essen ('+mb.pct+' %)',mb.reserve)}
+ let entries=[...g.entries()].map(([k,e])=>({purchase_ref:lpRef(k),trip_ref:lpRef('t|'+e.date+'|'+e.merchant),kind:e.kind,date:e.date,amount_minor:lpMinor(e.sum),currency:'CHF',budget_category:e.cat,merchant:e.merchant})).sort((a,b)=>a.date.localeCompare(b.date)||a.kind.localeCompare(b.kind));
  if(lpRef.dirty&&typeof save==='function')save();
  return{schema:'menu.food-costs.v1',as_of:new Date().toISOString(),period:{from,to},entries}}
 // ---------- Auswärts essen: geplant und spontan ----------
@@ -211,7 +216,7 @@ test('Allergien/Ausschlüsse werden eingehalten',()=>{fresh();S.settings.allerge
 test('Keine identischen Hauptgerichte innerhalb von 14 Tagen',()=>{fresh();generate('2027-01-04',28,{seed:5});let seen={};for(let i=0;i<28;i++){let d=add('2027-01-04',i);for(let k of ['l','d']){let s=slotOf(d,k);if(s.t!=='r')continue;ok(!(seen[s.id]&&diffDays(seen[s.id],d)<14),'Wiederholung '+s.id+' '+d);seen[s.id]=d}}});
 test('Saisonale Auswahl ändert sich im Jahresverlauf',()=>{fresh();generate('2027-01-04',14,{seed:7});let w=0,t=0;for(let d in S.days)for(let k of ['b','l','d']){let s=slotOf(d,k);if(s.t!=='r')continue;t++;if(recipe(s.id).seasons.includes('W'))w++}ok(w/t>=.95,'Winter '+w+'/'+t);fresh();generate('2027-07-05',14,{seed:7});let sum=0;for(let d in S.days)for(let k of ['l','d']){let s=slotOf(d,k);if(s.t==='r'&&!recipe(s.id).yearRound&&recipe(s.id).seasons.includes('S'))sum++}ok(sum>=3,'Sommergerichte '+sum)});
 test('Ernährung nicht unangemessen restriktiv',()=>{fresh();S.settings.snacks=true;generate('2027-01-04',7,{seed:9});let a=analysis('2027-01-04',7);ok(a.avg.kcal>=1700,'kcal/Tag '+a.avg.kcal);ok(a.avg.p>=70,'Protein '+a.avg.p)});
-test('LifePilot-Schnittstelle: Rappen als Ganzzahl, stabile Referenzen',()=>{fresh();generate('2027-01-04',7,{seed:2});let a=financial('2027-01-04','2027-01-10').lifepilot,b=financial('2027-01-04','2027-01-10').lifepilot;ok(a.schema==='menu.food-costs.v1'&&a.entries.length>0,'keine Einträge');ok(a.entries.every(e=>Number.isInteger(e.amount_minor)&&e.currency==='CHF'&&/^[0-9a-f-]{36}$/.test(e.purchase_ref)),'Format');ok(JSON.stringify(a.entries.map(e=>e.purchase_ref))===JSON.stringify(b.entries.map(e=>e.purchase_ref)),'Referenzen nicht stabil');ok(new Set(a.entries.map(e=>e.purchase_ref)).size===a.entries.length,'Referenz doppelt');let tot=a.entries.filter(e=>e.kind==='planned').reduce((s,e)=>s+e.amount_minor,0),reg=Math.round(financial('2027-01-04','2027-01-10').totals.plannedRegular*100);ok(Math.abs(tot-reg)<=a.entries.length,'Summe weicht ab: '+tot+' / '+reg);ok(!/weight|gewicht|kcal|protein/i.test(JSON.stringify(a)),'Gesundheitsdaten')});
+test('LifePilot-Schnittstelle: Rappen als Ganzzahl, stabile Referenzen',()=>{fresh();generate('2027-01-04',7,{seed:2});let a=financial('2027-01-04','2027-01-10').lifepilot,b=financial('2027-01-04','2027-01-10').lifepilot;ok(a.schema==='menu.food-costs.v1'&&a.entries.length>0,'keine Einträge');ok(a.entries.every(e=>Number.isInteger(e.amount_minor)&&e.currency==='CHF'&&/^[0-9a-f-]{36}$/.test(e.purchase_ref)),'Format');ok(JSON.stringify(a.entries.map(e=>e.purchase_ref))===JSON.stringify(b.entries.map(e=>e.purchase_ref)),'Referenzen nicht stabil');ok(new Set(a.entries.map(e=>e.purchase_ref)).size===a.entries.length,'Referenz doppelt');let tot=a.entries.filter(e=>e.kind==='planned'&&e.budget_category==='lebensmittel'&&!/^Reserve|^Gelüst/.test(e.merchant||'')).reduce((s,e)=>s+e.amount_minor,0),reg=Math.round(financial('2027-01-04','2027-01-10').totals.plannedRegular*100);ok(Math.abs(tot-reg)<=a.entries.length,'Summe weicht ab: '+tot+' / '+reg);ok(!/weight|gewicht|kcal|protein/i.test(JSON.stringify(a)),'Gesundheitsdaten')});
 test('Finanzexport enthält keine Gesundheitsdaten',()=>{fresh();S.settings.weight=80;generate('2027-01-04',7,{seed:2});let j=JSON.stringify(financial('2027-01-04','2027-01-10'));ok(!/weight|gewicht|protein|kcal|allerg/i.test(j.replace('Gewichts-','')),'Gesundheitsdaten im Export');ok(financial('2027-01-04','2027-01-10').totals.plannedRegular>0)});
 test('Migration aus v1 erhält Benutzerdaten',()=>{let v1={schemaVersion:1,settings:{region:'Aarburg',store:'Migros',budget:100,maxTime:25,shopping:[0,3],times:['07:00','12:00','19:00'],avoid:['lachs'],leftovers:true},weeks:{'2026-12-07':Array.from({length:7},()=>({b:'b1',l:'left',d:'m2'}))},pantry:[{key:'reis',amount:300,expiry:''}],offers:[{key:'hafer',store:'Coop',price:1.5,from:'2026-12-07',to:'2026-12-13'}],events:[{date:'2026-12-10',slot:'d',title:'Fest'}],checks:{},actual:{},favorites:['m2'],history:[]};let s=migrate(v1);ok(s.schemaVersion===2&&s.settings.store==='Migros'&&s.settings.avoid[0]==='lachs');ok(s.days['2026-12-09'].d.id==='m2'&&s.days['2026-12-09'].l.t==='left');ok(s.pantry[0].amount===300&&s.offers.length===1&&s.events.length===1&&s.favorites[0]==='m2')});
 test('Händlerbündelung: kein Zusatzgeschäft für geringe Ersparnis',()=>{fresh();let d='2027-01-04';S.days[d]={d:{t:'r',id:'m4'}};S.offers.push({id:'x',key:'brokkoli',store:'Denner',price:3.2,from:d,to:d});ok(shopping(d,d).stores.length===1,'Zweites Geschäft für 0.30 CHF');S.settings.extraStoreMin=3;S.offers.push({id:'y',key:'oel',store:'Denner',price:.5,from:d,to:d});ok(shopping(d,d).stores.includes('Denner'),'Grosse Ersparnis ignoriert')});
@@ -242,3 +247,89 @@ function merge3(b,l,r,rn){if(l===undefined)return r;if(r===undefined)return l;if
   for(const id of new Set([...L.keys(),...R.keys()])){let bv=B.get(id),lv=L.get(id),rv=R.get(id);if(!lv){if(bv&&nasEq(bv,rv))continue;out.push(rv);continue}if(!rv){if(bv&&nasEq(bv,lv))continue;out.push(lv);continue}out.push(merge3(bv,lv,rv,rn))}return out}
  return rn?r:l}
 function nasMergeState(base,local,remote){let rn=(remote&&remote._at||0)>(local&&local._at||0);let m=merge3(base||undefined,local,remote,rn);m.settings=m.settings||{};for(const k of NAS_DEVICE_SETTINGS)if(local.settings&&k in local.settings)m.settings[k]=local.settings[k];m._at=Math.max(local._at||0,remote._at||0);return m}
+
+// ---------- Monatsbudget Essen (alles rund ums Essen: Einkauf, auswärts, Gelüste) ----------
+// Standard: CHF 600 pro Monat, davon 10 % Reserve → geplant wird bis CHF 540. Beträge intern in Rappen gerechnet.
+function monthBudget(){let st=S.settings,total=Number(st.monthBudget)>0?Number(st.monthBudget):600,pct=st.reservePct==null?10:Math.max(0,Math.min(50,Number(st.reservePct)||0));
+ let totR=Math.round(total*100),resR=Math.round(totR*pct/100);return{total,pct,reserve:resR/100,limit:(totR-resR)/100}}
+function monthRange(ym){let y=+ym.slice(0,4),m=+ym.slice(5,7),last=new Date(Date.UTC(y,m,0)).getUTCDate();return[ym+'-01',ym+'-'+String(last).padStart(2,'0')]}
+function monthCosts(ym){let[a,b]=monthRange(ym),mb=monthBudget(),rp=v=>Math.round((+v||0)*100);
+ let fut=a>TODAY?a:TODAY,plannedR=0,actualR=0,eatR=0,extraR=0;
+ if(fut<=b){try{plannedR=rp(shopping(fut,b).total)}catch(e){plannedR=0}}
+ for(let p of S.purchases||[])if(p.date>=a&&p.date<=b&&p.date<TODAY)actualR+=rp(p.paid);
+ for(let e of S.events||[]){if(e.date<a||e.date>b)continue;if(!(isEatOut(e)||e.source==='craving'))continue;let c=e.cost!=null?e.cost:(e.source==='plan'?S.settings.eatOutBudget:null);eatR+=rp(c)}
+ for(let[d,xs]of Object.entries(S.extras||{}))if(d>=a&&d<=b)for(let x of xs)extraR+=rp(x.cost);
+ let usedR=plannedR+actualR+eatR+extraR,limR=rp(mb.limit);
+ return{ym,from:a,to:b,groceries:(plannedR+actualR)/100,groceriesPlanned:plannedR/100,groceriesActual:actualR/100,eatOut:eatR/100,extras:extraR/100,used:usedR/100,limit:mb.limit,reserve:mb.reserve,total:mb.total,free:(limR-usedR)/100,over:usedR>limR,overTotal:usedR>rp(mb.total)}}
+// Wochenbudget als Orientierung: was nach Auswärts und Gelüsten vom Monatslimit für den Einkauf bleibt
+function budgetWeek(d){let mc=monthCosts((d||TODAY).slice(0,7)),days=+mc.to.slice(8);return Math.max(0,Math.round((mc.limit-mc.eatOut-mc.extras)/days*7))}
+// Wird ein Abendessen ersetzt, das am nächsten Mittag als Rest gegessen wird, muss auch der Ersatz dafür taugen (Büro, Verträglichkeit)
+function leftOK(d,k,x){if(k!=='d')return true;let n=add(d,1),sl=slotOf(n,'l');if(sl.t!=='left')return true;let rule=slotRule(n,'l');return x.meal==='H'&&!x.flags.has('g')&&!x.flags.has('a')&&fitsRule(x,rule||'light')&&(rule!=='office'||officeOK(x))}
+// Neues nur Schritt für Schritt: höchstens eine neue Küche und ein neues Gemüse pro Woche – gilt auch für nachträgliche Tausche
+function weekNew(d,k){let m=monday(d),fc=new Set(HOME_CUISINES),fv=new Set(),nc=new Set(),nv=new Set();
+ for(const[x,day]of Object.entries(S.days)){if(x>=m)continue;for(const q of['l','d']){let sl=day[q];if(sl&&sl.t==='r'&&recipe(sl.id)&&recipe(sl.id).meal==='H'){let r=recipe(sl.id);fc.add(r.cuisine);vegKeys(r).forEach(v=>fv.add(v))}}}
+ for(const c of S.cookLog){let r=recipe(c.id);if(r){fc.add(r.cuisine);vegKeys(r).forEach(v=>fv.add(v))}}
+ for(let i=0;i<7;i++){let x=add(m,i);for(const q of['l','d']){if(x===d&&q===k)continue;let sl=slotOf(x,q);if(sl.t!=='r'||!recipe(sl.id))continue;let r=recipe(sl.id);if(r.meal!=='H')continue;if(!fc.has(r.cuisine))nc.add(r.cuisine);vegKeys(r).forEach(v=>{if(!fv.has(v))nv.add(v)})}}
+ return{fc,fv,nc,nv}}
+function newOK(r,ctx){if(r.meal!=='H')return true;let w=ctx.wk;if(!w){if(ctx.famCui&&!ctx.famCui.has(r.cuisine)&&ctx.newCuiWeek>=1)return false;if(ctx.famVeg&&vegKeys(r).some(k=>!ctx.famVeg.has(k))&&ctx.newVegWeek>=1)return false;return true}
+ let c=!w.fc.has(r.cuisine)&&!w.nc.has(r.cuisine)?1:0,v=vegKeys(r).filter(x=>!w.fv.has(x)&&!w.nv.has(x)).length;return w.nc.size+c<=1&&w.nv.size+v<=1}
+function usedNear(id,d,n){for(let i=-n;i<=n;i++){let x=add(d,i),day=S.days[x];if(!day)continue;for(const k of['l','d']){let sl=day[k];if(sl&&sl.t==='r'&&sl.id===id)return true}}return false}
+// Plan an das Monatslimit anpassen: teuerste Gerichte durch gleich gut passende, deutlich günstigere ersetzen.
+// Nur zukünftige, nicht manuell gesetzte und nicht erledigte Mahlzeiten; höchstens 3 Monate voraus (Preise sind Richtwerte).
+// Ernährung geht vor (Pflichtenheft §58): Ersatz muss mind. 80 % des Proteins (Muskelaufbau 95 %) und 75 % der Energie haben.
+function fitBudget(from,to){let changed=0,start=from>TODAY?from:TODAY,cap=add(TODAY,92);if(to>cap)to=cap;if(start>to)return 0;
+ let months=new Set();for(let d=start;d<=to;d=add(d,7))months.add(d.slice(0,7));months.add(to.slice(0,7));
+ const wk=d=>{let m=monday(d);return[m,add(m,6)]},wcost=d=>{let[a,b]=wk(d);try{return shopping(a,b).total}catch(e){return 0}};
+ for(let ym of months){let[a0,b0]=monthRange(ym),f=a0>start?a0:start;if(f>b0)continue;
+  for(let round=0;round<10;round++){let mc=monthCosts(ym),over=Math.round((mc.used-mc.limit)*100);if(over<=50)break;
+   let slots=[];for(let d=f;d<=b0&&d<=to;d=add(d,1))for(const k of['b','l','d']){let sl=slotOf(d,k);if(sl.t!=='r'||sl.manual||S.done[doneKey(d,k)]||!recipe(sl.id))continue;if(dayTheme(d)&&THEMES[dayTheme(d).theme].strict)continue;let r=recipe(sl.id);if(r.cuisine==='Tamilisch'||r.flags.has('j')||String(sl.why||'').includes('Gelüst'))continue;slots.push({d,k,r,p:cookPortions(d,k)||1,sl})}
+   if(!slots.length)break;slots.forEach(x=>x.cost=recipeCost(x.r,x.p).regular);slots.sort((u,v)=>v.cost-u.cost);slots=slots.slice(0,24);
+   // Kandidaten: gleich gut passend, ernährungsmässig gleichwertig, möglichst mit Zutaten, die diese Woche ohnehin gekauft werden.
+   // Gemessen wird die echte Änderung der Wocheneinkaufsliste (ganze Packungen), nicht nur der anteilige Rezeptpreis.
+   let evals=[],weekKeys={};
+   for(let x of slots){let[wa]=wk(x.d);if(!weekKeys[wa]){let ks=new Set();try{for(let r of shopping(wa,add(wa,6)).rows)ks.add(r.key)}catch(e){}weekKeys[wa]=ks}
+    let ctx=buildCtx(x.d);ctx.wk=weekNew(x.d,x.k);let rule=x.k==='l'?slotRule(x.d,'l'):null,nx=nutrition(x.r),base=scoreRecipe(x.r,ctx).total,ks=weekKeys[wa];
+    let cand=candidates(x.k==='b'?'F':'H',ctx,r=>r.id!==x.r.id&&(!rule||fitsRule(r,rule))&&(rule!=='office'||officeOK(r))&&leftOK(x.d,x.k,r)&&!usedNear(r.id,x.d,14)&&newOK(r,ctx)&&scoreRecipe(r,ctx).parts.variety>0&&nutrition(r).p>=nx.p*(goalOf(x.d)==='muskel'?.95:.8)&&nutrition(r).kcal>=nx.kcal*.75)
+     .map(r=>{let keys=Object.keys(r.items),sh=keys.filter(k=>ks.has(k)||I[k].group==='gewuerz').length/Math.max(1,keys.length),sc=scoreRecipe(r,ctx).total;return{r,sc,v:sc+sh*.35-recipeCost(r,x.p).regular*.02}}).filter(y=>y.sc>=base-.25).sort((u,v)=>v.v-u.v).slice(0,3);
+    if(!cand.length)continue;let c0=wcost(x.d);
+    for(let y of cand){S.days[x.d][x.k]={...x.sl,id:y.r.id};let c1=wcost(x.d);S.days[x.d][x.k]=x.sl;let save=Math.round((c0-c1)*100);if(save>20)evals.push({x,y,save,loss:base-y.sc})}}
+   if(!evals.length)break;
+   // beste Einsparung pro Punkt Passungsverlust zuerst; pro Woche eine Änderung je Runde (Packungen hängen voneinander ab)
+   evals.sort((u,v)=>(v.save/(.05+Math.max(0,v.loss)))-(u.save/(.05+Math.max(0,u.loss))));let usedW=new Set(),saved=0;
+   for(let e of evals){let[wa]=wk(e.x.d);if(usedW.has(wa))continue;if(usedNear(e.y.r.id,e.x.d,14)||!newOK(e.y.r,{wk:weekNew(e.x.d,e.x.k)}))continue;usedW.add(wa);S.days[e.x.d][e.x.k]={t:'r',id:e.y.r.id,budget:true,why:['💰 Günstiger – teilt Zutaten, Monatsbudget',...(scoreRecipe(e.y.r,buildCtx(e.x.d)).why||[])].slice(0,2)};saved+=e.save;changed++;if(saved>=over-50)break}}}
+ return changed}
+
+// ---------- Kochzeiten für den Privatplaner (Vertrag «menu.cooking-plan.v1», vorbereitet) ----------
+// Pro gekochter Mahlzeit ein Zeitfenster: Start = Essenszeit minus Gesamtzeit (auf 5 min gerundet), Ende = Essenszeit.
+// Reste, Tiefkühlportionen, Auswärts und schnelles Frühstück (≤ 10 min) brauchen kein Kochfenster.
+// Bürotage: Mittagessen zum Mitnehmen wird am Vorabend nach dem Abendessen vorbereitet.
+const MEAL_KEYS={b:'fruehstueck',n:'znueni',l:'mittagessen',s:'zvieri',d:'abendessen'};
+function hm2min(t){let m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null}
+function min2hm(x){x=Math.max(0,Math.min(23*60+55,x));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+function cookingPlan(from,to){let out=[],st=S.settings;
+ for(let d=from;d<=to;d=add(d,1))for(const[j,k]of SLOTS.entries()){let e=effective(d,k);if(e.t!=='r'||!recipe(e.id)||S.done[doneKey(d,k)])continue;let r=recipe(e.id),p=cookPortions(d,k)||1;
+  let act=r.time.prep+r.time.active,tot=r.time.total;if(k==='b'&&act<=10)continue;if(isSnack(k)&&act<=10)continue;
+  let at=hm2min(st.times[j])??(k==='d'?19*60:12*60),day=d,start,end;
+  let pr=dayProfile(d);if(k==='l'&&pr.type==='arbeit'){day=add(d,-1);let dt=hm2min(st.times[4])??19*60;start=Math.ceil((dt+45)/5)*5;end=start+Math.max(act,10)}
+  else{end=at;start=Math.floor((at-tot)/5)*5}
+  if(day<from)continue;
+  out.push({session_ref:lpRef('ck|'+d+'|'+k),date:day,start:min2hm(start),end:min2hm(end),minutes_active:act,minutes_total:k==='l'&&pr.type==='arbeit'?Math.max(act,10):tot,meal:MEAL_KEYS[k],for_date:d,portions:Math.max(1,Math.min(20,Math.round(p))),title:'Kochen: '+r.name.slice(0,70)})}
+ if(lpRef.dirty&&typeof save==='function')save();
+ return{schema:'menu.cooking-plan.v1',as_of:new Date().toISOString(),period:{from,to},sessions:out}}
+function cookingICS(plan){let esc2=x=>String(x).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;'),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z'),t=(d,h)=>d.replace(/-/g,'')+'T'+h.replace(':','')+'00';
+ let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MenuPilot//Kochzeiten//DE-CH','CALSCALE:GREGORIAN','X-WR-CALNAME:MenuPilot Kochzeiten',
+  'BEGIN:VTIMEZONE','TZID:Europe/Zurich','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+ for(let x of plan.sessions)L.push('BEGIN:VEVENT',`UID:${x.session_ref}@menupilot`,`DTSTAMP:${stamp}`,`DTSTART;TZID=Europe/Zurich:${t(x.date,x.start)}`,`DTEND;TZID=Europe/Zurich:${t(x.date,x.end)}`,`SUMMARY:${esc2('🍳 '+x.title)}`,`DESCRIPTION:${esc2(`Aktiv ${x.minutes_active} min, gesamt ${x.minutes_total} min, ${x.portions} Portion(en)`+(x.for_date!==x.date?`, für das Mittagessen am ${x.for_date.split('-').reverse().join('.')}`:''))}`,'CATEGORIES:Kochen,MenuPilot','TRANSP:OPAQUE','END:VEVENT');
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+
+// Wochenziel «tamilische Küche» verbindlich: fehlen Gerichte, werden die am schlechtesten passenden Hauptmahlzeiten der Woche
+// durch das beste tamilische Gericht ersetzt (nicht manuell, nicht erledigt, kein Anlass, keine Reste, ohne Wiederholung in 14 Tagen).
+function ensureTamil(from,to){let want=+S.settings.tamilPerWeek||0;if(want<=0)return 0;let n=0,start=from>TODAY?from:TODAY;
+ for(let w=monday(start);w<=to;w=add(w,7)){let days=[];for(let i=0;i<7;i++){let d=add(w,i);if(d>=start&&d<=to)days.push(d)}if(!days.length)continue;
+  let have=0;for(let i=0;i<7;i++)for(const k of['l','d']){let sl=slotOf(add(w,i),k);if(sl.t==='r'&&recipe(sl.id)&&recipe(sl.id).cuisine==='Tamilisch')have++}
+  let guard=0;while(have<want&&guard++<6){let best=null;
+   for(let d of days)for(const k of['d','l']){let sl=slotOf(d,k);if(sl.t!=='r'||sl.manual||S.done[doneKey(d,k)]||!recipe(sl.id))continue;let r=recipe(sl.id);if(r.cuisine==='Tamilisch'||r.flags.has('j')||(dayTheme(d)&&THEMES[dayTheme(d).theme].strict))continue;
+    let rule=k==='l'?slotRule(d,'l'):null,ctx=buildCtx(d);ctx.wk=weekNew(d,k);let c=candidates('H',ctx,x=>x.cuisine==='Tamilisch'&&(!rule||fitsRule(x,rule))&&(rule!=='office'||officeOK(x))&&leftOK(d,k,x)&&!usedNear(x.id,d,14)&&newOK(x,ctx)&&scoreRecipe(x,ctx).parts.variety>0).map(x=>({x,sc:scoreRecipe(x,ctx).total})).sort((a,b)=>b.sc-a.sc)[0];if(!c)continue;
+    let loss=scoreRecipe(r,ctx).total-c.sc;if(!best||loss<best.loss)best={d,k,id:c.x.id,loss}}
+   if(!best)break;S.days[best.d][best.k]={t:'r',id:best.id,why:['Tamilische Küche diese Woche']};have++;n++}}
+ return n}

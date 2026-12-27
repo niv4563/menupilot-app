@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.16.3
+
+- **Neues Gerät ohne Sackgasse:** Wurde LifePilot eingeschaltet, bevor das Gerät eingetragen war, sperrte MenuPilot alles – auch den Weg zum öffentlichen Schlüssel, den man zum Eintragen braucht. Jetzt zeigt der Sperrbildschirm die Schlüssel-ID und den öffentlichen Schlüssel zum Kopieren. Die Sperre selbst bleibt, bis das Gerät eingetragen ist und «Erneut prüfen» gelingt.
+- **Abgleich nach einem Funkloch:** Was ohne Verbindung geändert wurde, geht jetzt auch dann ans NAS, wenn dort nichts Neues liegt.
+
 ## 2.16.2
 - **Menüplan ohne Einkauf:** Im Menüplan stehen nur noch die Gerichte. Einkaufs-Kennzahlen (Einkauf im Zeitraum, Verderb-Risiko), die Liste der geteilten Einkäufe, die Markierung «Einkauf» an den Tagen und die Budget-Karte sind dort entfernt – alles bleibt im Bereich «Einkauf».
 

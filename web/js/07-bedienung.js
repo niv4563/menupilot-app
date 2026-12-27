@@ -642,11 +642,13 @@ async function nasPush(force){let c=nasCfg();if(!c||NASX.stop)return;if(NASX.bus
  finally{NASX.busy=false;if(NASX.again){NASX.again=false;setTimeout(()=>nasPush(),300)}nasStatusRefresh()}}
 async function nasPollLoop(){if(NASX.poll)return;NASX.poll=true;let fails=0;
  while(nasOn()&&!NASX.stop){let c=nasCfg();try{let h=await nasReq(c,`/v1/neu?ep=${encodeURIComponent(c.ep)}&rev=${c.rev}`,{},40000);fails=0;NASX.err='';
-   if(h.ep!==c.ep||h.rev!==c.rev){if(NASX.busy){await new Promise(r=>setTimeout(r,800));continue}let more=await nasPull(c);NASX.at=Date.now();if(more)nasPush(true);nasStatusRefresh()}}
+   if(h.ep!==c.ep||h.rev!==c.rev){if(NASX.busy){await new Promise(r=>setTimeout(r,800));continue}let more=await nasPull(c);NASX.at=Date.now();if(more)nasPush(true);nasStatusRefresh()}
+   else if(!NASX.busy)nasPush()}  // 2.16.3: Ungesendetes nach einem Funkloch nachholen (nasPush prüft selbst, ob sich etwas geändert hat)
   catch(e){NASX.err=e.message;if(e.s===401){NASX.stop=true;toast('MenuPilot ist auf dem NAS gesperrt – Abgleich beendet.');break}fails++;nasStatusRefresh();await new Promise(r=>setTimeout(r,Math.min(60000,3000*fails)))}
   if(document.visibilityState==='hidden')await new Promise(r=>{let f=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)})}
  NASX.poll=null}
 function nasStart(){if(!nasOn())return;NASX.stop=false;nasPush();nasPollLoop()}
+window.addEventListener('online',()=>{if(nasOn()&&!NASX.stop)nasPush()});
 // Speichern → kurz danach auf das NAS
 {const _s=save;save=function(...a){let r;if(!NASX.applying)S._at=Date.now();r=_s.apply(this,a);if(nasOn()&&!NASX.applying){clearTimeout(window.__nasT);window.__nasT=setTimeout(()=>nasPush(),1500)}return r}}
 document.addEventListener('close',e=>{if(e.target&&e.target.id==='dlg'&&NASX.pendingRender){NASX.pendingRender=false;render()}},true);

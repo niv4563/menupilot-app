@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.16.1
+- **Monatsbudget auch für bestehende Pläne:** Pläne, die noch mit einer älteren Version erstellt wurden, werden beim Start (einmal pro Tag) und nach einer Budgetänderung an das Monatslimit angepasst – für den aktuellen und den nächsten Monat. Vorher wirkte das Budget nur beim Neuplanen (im Test: Januar CHF 605 → 554).
+
 ## 2.16.0
 - **Immer 3 Empfehlungen:** Beim Tauschen eines Gerichts schlägt MenuPilot zuerst drei passende, verschiedene Gerichte vor (andere Küche, anderes Hauptprotein, nichts kürzlich Geplantes). «🔄 3 andere» zeigt drei weitere, «Rezept» zeigt das Gericht mit «Zurück zu den Vorschlägen». Darunter kannst du wie bisher selbst suchen und aussuchen.
 - **24 echte Rezepte von Schweizer Plattformen:** 8 von Swissmilk, 6 von Fooby, 8 von Migusto und 2 von Betty Bossi. Zutaten und Mengen stammen aus dem Original (auf 1 Portion umgerechnet), die Anleitung ist in eigenen, klaren Schritten geschrieben. Jedes Rezept zeigt seine Quelle mit Link zum Original. «Ghackets mit Hörnli» ist durch die Migusto-Fassung ersetzt.

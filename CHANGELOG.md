@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.16.4
+- **Schlüssel-ID auf dem Sperrbildschirm ändern:** Haben zwei Geräte dieselbe Schlüssel-ID (z. B. Handy und PC beide «menu-pc»), lässt sich die ID des gesperrten Geräts jetzt direkt auf dem Sperrbildschirm ändern (z. B. «menu-s24»). Danach den öffentlichen Schlüssel in der Verwaltung eintragen, die Datei aufs NAS legen, «Erneut prüfen». Die Sperre bleibt, bis LifePilot das Gerät kennt. Getestet mit echtem LifePilot: Gerät entsperrt, Kosten an «Finanzen», Einkaufsliste an «Einkauf», Kochzeiten an den Privatplaner zugestellt.
+
 ## 2.16.3
 
 - **Neues Gerät ohne Sackgasse:** Wurde LifePilot eingeschaltet, bevor das Gerät eingetragen war, sperrte MenuPilot alles – auch den Weg zum öffentlichen Schlüssel, den man zum Eintragen braucht. Jetzt zeigt der Sperrbildschirm die Schlüssel-ID und den öffentlichen Schlüssel zum Kopieren. Die Sperre selbst bleibt, bis das Gerät eingetragen ist und «Erneut prüfen» gelingt.
